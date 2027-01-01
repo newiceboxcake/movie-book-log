@@ -62,12 +62,14 @@ svg{flex:none}
   <div class="endbtns"><button id="add">새로 적기</button>
   <details class="menu" id="menu"><summary aria-label="더보기">⋯</summary><div class="mpop">
     <button id="settings" title="테마·글자 크기·달력 설정">설정</button>
+    <button id="friends" title="친구 신청·친구 기록 보기">친구</button>
     <button id="sync" title="기기끼리 기록 맞추기">동기화</button>
     <button id="backup" title="기록을 파일로 저장">백업</button>
     <button id="imp" title="백업 파일 불러오기">불러오기</button>
   </div></details></div>
   <input type="file" id="impf" accept="application/json,.json" hidden>
 </div>
+<div id="roBar" hidden><span><b id="roName"></b>님의 기록 · 읽기 전용</span><button type="button" id="roExit">내 기록 보기</button></div>
 
 <style>
 .panel{padding:12px;background:linear-gradient(#dcebfb,#c7ddf3)}
@@ -185,6 +187,12 @@ textarea{min-height:64px;resize:vertical}
 #syncBody .row{display:flex;gap:6px;margin-top:6px}#syncBody .row button{flex:1}
 #syncBody p{margin-top:8px;font-size:13px;color:#3a5675}#syncBody .msg{color:#c00000;min-height:1.2em}
 #setBody{padding:14px}#setBody label{display:block;margin:2px 0 4px;color:var(--navy);font-weight:600}#setBody p{margin-top:6px;font-size:13px;color:#3a5675}
+#frBody{padding:14px}#frBody label{display:block;margin:0 0 4px;color:var(--navy);font-weight:600}#frBody h3{margin:14px 0 2px;font-size:14px;color:var(--navy)}#frBody .msg{margin-top:6px;font-size:13px;color:#3a5675;min-height:1.1em}#frBody p{font-size:13px;color:#3a5675}
+#frBody .dt{display:flex;gap:6px}#frBody .dt input{flex:1}#frBody .row{display:flex;gap:6px;margin-top:6px}#frBody .row button{flex:1}
+.frl{list-style:none;margin:6px 0;padding:0}.frl li{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:7px 2px;border-bottom:1px solid #e6eaf0}
+.frl .fb{display:flex;gap:5px;flex-wrap:wrap;flex:none}.frl .fb button{min-height:30px;padding:3px 10px}
+#roBar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:8px 12px;background:#fff7d6;border-bottom:1px solid #e3d9a0}#roBar b{color:var(--navy)}
+.ro .panel,.ro #add,.ro .acts,.ro .card .cmenu,.ro .card .pz{display:none!important}
 .seg{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px}.seg button{flex:1 1 auto;min-width:72px}
 .seg button[aria-pressed=true]{background:linear-gradient(#5aa0e0,#2e73c8);border-color:var(--navy);color:#fff;box-shadow:inset 0 1px 0 #ffffff66}
 </style>
@@ -241,6 +249,7 @@ textarea{min-height:64px;resize:vertical}
 <div class="task"><button class="st" id="st" title="새로 적기">시작</button><p>영화·책 기록</p><time id="clock"></time></div>
 <div class="ovl" id="syncP" hidden><div class="owin"><h1><span>기기 동기화</span><button type="button" class="x" id="syncX" aria-label="닫기">✕</button></h1><div id="syncBody"></div></div></div>
 <div class="ovl" id="setP" hidden><div class="owin"><h1><span>설정</span><button type="button" class="x" id="setX" aria-label="닫기">✕</button></h1><div id="setBody"></div></div></div>
+<div class="ovl" id="friendP" hidden><div class="owin"><h1><span>친구</span><button type="button" class="x" id="frX" aria-label="닫기">✕</button></h1><div id="frBody"></div></div></div>
 <div class="toast" id="toast" role="status" hidden><span id="tt"></span><button id="undo" hidden>되돌리기</button></div>
 
 <script>/* @supabase/supabase-js 2.45.4 — 파일에 포함(인터넷 CDN 불필요) */
@@ -7151,7 +7160,7 @@ const FSZ={s:.9,m:1,l:1.12,xl:1.28},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}
 const applyTheme=()=>document.documentElement.dataset.theme=theme,applyFs=()=>document.documentElement.style.zoom=FSZ[fontSz]||1;
 applyTheme();applyFs();
 
-const all=()=>loaded&&!rows.length?SAMPLE:rows;
+const all=()=>viewUid?frows:(loaded&&!rows.length?SAMPLE:rows);
 const stars=n=>'★'.repeat(n)+'☆'.repeat(5-n);
 const hue=t=>{let h=0;for(const c of t)h=(h*31+c.codePointAt(0))%997;return ['#8e2f3c,#4c1522','#1f5f8b,#0e2f52','#2f7050,#123a2b','#7a4a9a,#3b2058','#b5562a,#6b2811','#2b6f78,#0f3a44','#8a6a1f,#4b3609','#4a5568,#1f2733'][h%8]};
 const okId=c=>typeof c==='string'&&c.startsWith('data:')?c:'';
@@ -7404,7 +7413,7 @@ function go(t){S.tab=t;hit='';try{localStorage.setItem('shelf-tab',t)}catch{}dra
 $('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;go(b.dataset.tab);if(!F.id&&!$('title').value&&S.tab!=='sum'){F.st=S.tab;drawForm()}};
 $('kinds').onclick=e=>{const b=e.target.closest('[data-kind]');if(!b)return;S.kind=b.dataset.kind;draw();if(S.kind&&!F.id&&!$('title').value){F.kind=S.kind;drawForm()}};
 $('q').oninput=$('sort').onchange=draw;
-$('add').onclick=$('st').onclick=()=>{fill(null,null,true);$('panel').scrollTop=0};
+$('add').onclick=$('st').onclick=()=>{if(viewUid)return;fill(null,null,true);$('panel').scrollTop=0};
 $('cancel').onclick=()=>{S.open=false;fill();draw()};
 $('f').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(b.id==='la'){showErr(addLog());return drawForm()}
@@ -7435,9 +7444,10 @@ $('out').onclick=async ev=>{const y=ev.target.closest('[data-y]');if(y){S.year+=
   if(mb){const n=new Date(),g=mb.dataset;S.day='';if(g.gm)S.mon=+g.gm;else{const d=g.mo==='0'?n:new Date(S.year,S.mon+ +g.mo,1);S.year=d.getFullYear();S.mon=d.getMonth()}
     draw();if(g.gm)document.querySelector('.ch').scrollIntoView({block:'nearest'});return}
   const dc=ev.target.closest('[data-d]');
-  if(dc){const k=dc.dataset.d;if(!dc.classList.contains('has')){fill(null,'done','title');$('date').value=k;return}
+  if(dc){const k=dc.dataset.d;if(!dc.classList.contains('has')){if(viewUid)return;fill(null,'done','title');$('date').value=k;return}
     S.day=S.day===k?'':k;draw();document.querySelector(`[data-d="${k}"]`)?.focus({preventScroll:true});$('dayl')?.scrollIntoView({block:'nearest'});return}
   const b=ev.target.closest('[data-a]');if(!b)return;const e=all().find(r=>r.id===b.closest('.card').dataset.id),a=b.dataset.a;if(!e)return;
+  if(viewUid)return;
   if(a==='date')return fill(e,'done','date');
   if(a==='edit')return fill(e,e.st,'title');
   if(a==='more')return fill(e,'now','ln');
@@ -7481,6 +7491,7 @@ $('impf').onchange=async()=>{const f=$('impf').files[0];$('impf').value='';if(!f
 // ===== Supabase 동기화 (업무시간기록과 같은 프로젝트) =====
 const SB_URL='https://xdhaleilietmnhweqrcw.supabase.co', SB_KEY='sb_publishable_W_GdzafYMQ9mzN0O9OYzWg_agPjmlRZ', TABLE='shelf_items';
 let sb=null,uid=null,uemail='';
+let friends=[],reqIn=[],reqOut=[],viewUid='',viewName='',frows=[];
 const cfg=()=>!!(SB_URL&&SB_KEY&&window.supabase);
 function client(){if(!cfg())return null;if(!sb)sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true}});return sb}
 async function push(rec){const c=client();if(!c||!uid)return;try{await c.from(TABLE).upsert({id:rec.id,owner:uid,updated_at:rec.updatedAt,payload:rec})}catch(e){}}
@@ -7488,8 +7499,8 @@ async function pullMerge(remote){const localA=await allLocal(),lm=Object.fromEnt
   for(const r of remote){const p={...r.payload,id:r.id,updatedAt:r.updated_at},cur=lm[r.id];if(!cur||String(cur.updatedAt||'')<String(p.updatedAt||'')){await putLocal(p);changed=true}}
   const rm=Object.fromEntries(remote.map(r=>[r.id,r]));for(const l of localA){const r=rm[l.id];if(!r||String(r.updated_at||'')<String(l.updatedAt||''))push(l)}
   if(changed)refresh()}
-async function fullSync(){const c=client();if(!c||!uid)return;const{data,error}=await c.from(TABLE).select('id,updated_at,payload');if(error)throw error;await pullMerge(data||[])}
-function subscribe(){const c=client();if(!c)return;try{c.channel('shelf').on('postgres_changes',{event:'*',schema:'public',table:TABLE},async e=>{const r=e.new;if(!r||!r.payload)return;const p={...r.payload,id:r.id,updatedAt:r.updated_at},cur=(await allLocal()).find(x=>x.id===r.id);if(!cur||String(cur.updatedAt||'')<String(p.updatedAt||'')){await putLocal(p);refresh()}}).subscribe()}catch(e){}}
+async function fullSync(){const c=client();if(!c||!uid)return;const{data,error}=await c.from(TABLE).select('id,updated_at,payload').eq('owner',uid);if(error)throw error;await pullMerge(data||[])}
+function subscribe(){const c=client();if(!c)return;try{c.channel('shelf').on('postgres_changes',{event:'*',schema:'public',table:TABLE},async e=>{const r=e.new;if(!r||!r.payload)return;if(r.owner&&uid&&r.owner!==uid)return;const p={...r.payload,id:r.id,updatedAt:r.updated_at},cur=(await allLocal()).find(x=>x.id===r.id);if(!cur||String(cur.updatedAt||'')<String(p.updatedAt||'')){await putLocal(p);refresh()}}).subscribe()}catch(e){}}
 function syncStatus(){$('sync').textContent=uid?'동기화 중':'동기화'}
 $('syncX').onclick=()=>$('syncP').hidden=true;
 $('syncP').onclick=e=>{if(e.target===$('syncP'))$('syncP').hidden=true};
@@ -7505,17 +7516,69 @@ $('setBody').onclick=e=>{const b=e.target.closest('button[data-v]');if(!b)return
   else if(s==='setFs'){fontSz=v;lsSet('shelf-fs',v);applyFs()}
   else if(s==='setBc'){bookCal=v;lsSet('shelf-bookcal',v);draw()}
   drawSet()};
+// ===== 친구 =====
+async function ensureProfile(){const c=client();if(!c||!uid)return;try{await c.from('profiles').upsert({id:uid,email:uemail,updated_at:nowISO()})}catch(e){}}
+async function loadFriends(){const c=client();if(!c||!uid){friends=[];reqIn=[];reqOut=[];return}
+  try{const{data,error}=await c.from('friendships').select('id,requester,addressee,status');if(error)throw error;
+    const others=[...new Set((data||[]).flatMap(f=>[f.requester,f.addressee]).filter(u=>u!==uid))];
+    let pm={};if(others.length){const{data:ps}=await c.from('profiles').select('id,email,name').in('id',others);(ps||[]).forEach(p=>pm[p.id]=p)}
+    const who=u=>pm[u]||{id:u,email:'(이메일 모름)'};friends=[];reqIn=[];reqOut=[];
+    for(const f of (data||[])){const o=f.requester===uid?f.addressee:f.requester,info=who(o);
+      if(f.status==='accepted')friends.push({fid:f.id,...info});
+      else if(f.addressee===uid)reqIn.push({fid:f.id,...info});
+      else reqOut.push({fid:f.id,...info})}
+  }catch(e){friends=[];reqIn=[];reqOut=[]}}
+function drawFriend(){
+  if(!cfg()){$('frBody').innerHTML='<p>친구 기능은 동기화(서버)가 켜져 있어야 써요.</p>';return}
+  if(!uid){$('frBody').innerHTML='<p>친구 기능을 쓰려면 먼저 로그인하거나 가입해 주세요.</p><div class="row"><button type="button" id="frLogin">로그인 / 가입</button></div>';$('frLogin').onclick=()=>{$('friendP').hidden=true;$('sync').click()};return}
+  const row=(info,btns)=>`<li><span><b>${esc(info.name||info.email)}</b>${info.name?`<br><span class="meta">${esc(info.email)}</span>`:''}</span><span class="fb">${btns}</span></li>`;
+  $('frBody').innerHTML=`<label for="frq">이메일로 친구 찾기</label><div class="dt"><input id="frq" type="email" placeholder="친구 이메일" autocomplete="off" enterkeyhint="search"><button type="button" id="frFind">찾기</button></div><p class="msg" id="frMsg"></p>`
+   +(reqIn.length?`<h3>받은 신청</h3><ul class="frl">${reqIn.map(f=>row(f,`<button type="button" data-acc="${f.fid}">수락</button><button type="button" data-rej="${f.fid}">거절</button>`)).join('')}</ul>`:'')
+   +`<h3>내 친구</h3>`+(friends.length?`<ul class="frl">${friends.map(f=>row(f,`<button type="button" data-see="${f.id}" data-nm="${esc(f.name||f.email)}">기록 보기</button><button type="button" data-del="${f.fid}">삭제</button>`)).join('')}</ul>`:'<p class="meta">아직 친구가 없어요. 위에서 이메일로 찾아 신청해 보세요.</p>')
+   +(reqOut.length?`<h3>보낸 신청</h3><ul class="frl">${reqOut.map(f=>row(f,`<span class="meta">수락 대기</span><button type="button" data-del="${f.fid}">취소</button>`)).join('')}</ul>`:'');
+}
+async function openFriend(){const c=client();if(!c||!viewUid)return;
+  try{const{data,error}=await c.from(TABLE).select('id,payload').eq('owner',viewUid);if(error)throw error;
+    frows=(data||[]).map(r=>({...r.payload,id:r.id})).filter(x=>x&&!x._del);
+    S.tab='wish';S.kind='';S.open=false;S.day='';document.querySelector('.win').classList.add('ro');$('roBar').hidden=false;$('roName').textContent=viewName;draw();document.querySelector('.win').scrollIntoView({block:'start'})}
+  catch(x){viewUid='';toast('친구 기록을 불러오지 못했어요.')}}
+function exitFriend(){viewUid='';viewName='';frows=[];document.querySelector('.win').classList.remove('ro');$('roBar').hidden=true;draw()}
+$('roExit').onclick=exitFriend;
+$('friends').onclick=()=>{$('friendP').hidden=false;drawFriend();loadFriends().then(drawFriend)};
+$('frX').onclick=()=>$('friendP').hidden=true;
+$('friendP').onclick=e=>{if(e.target===$('friendP'))$('friendP').hidden=true};
+$('frBody').onclick=async e=>{const c=client();if(!c)return;const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(b.id==='frFind'){const em=$('frq').value.trim();if(!em)return;$('frMsg').textContent='찾는 중...';
+    try{const{data,error}=await c.rpc('find_user_by_email',{p_email:em});if(error)throw error;const u=data&&data[0];
+      if(!u)return void($('frMsg').textContent='그 이메일로 가입한 사람이 없어요.');
+      if(u.id===uid)return void($('frMsg').textContent='본인 이메일이에요.');
+      if(friends.some(f=>f.id===u.id))return void($('frMsg').textContent='이미 친구예요.');
+      if(reqOut.some(f=>f.id===u.id)||reqIn.some(f=>f.id===u.id))return void($('frMsg').textContent='이미 신청이 오갔어요.');
+      const{error:ie}=await c.from('friendships').insert({requester:uid,addressee:u.id,status:'pending'});if(ie)throw ie;
+      $('frq').value='';await loadFriends();drawFriend();$('frMsg').textContent=`${u.email} 님에게 친구 신청을 보냈어요.`}
+    catch(x){$('frMsg').textContent='지금은 신청하지 못했어요. 잠시 뒤 다시 해 주세요.'}return}
+  if(d.acc){await c.from('friendships').update({status:'accepted',updated_at:nowISO()}).eq('id',d.acc);await loadFriends();drawFriend();toast('친구가 됐어요.');return}
+  if(d.rej||d.del){await c.from('friendships').delete().eq('id',d.rej||d.del);await loadFriends();drawFriend();return}
+  if(d.see){viewUid=d.see;viewName=d.nm;$('friendP').hidden=true;await openFriend();return}};
+$('frBody').addEventListener('keydown',e=>{if(e.target.id==='frq'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();$('frFind').click()}});
 $('sync').onclick=()=>{if(!cfg())return toast('동기화가 아직 설정되지 않았어요. Claude에게 Supabase 연결을 마저 부탁해 주세요.');$('syncP').hidden=false;drawSync()};
 function drawSync(){
   $('syncBody').innerHTML=uid
    ?`<p><b>${esc(uemail)}</b> 으로 로그인되어 있어요.<br>이 계정으로 연 다른 기기와 기록이 같아져요.</p><div class="row"><button type="button" id="syncNow">지금 맞추기</button><button type="button" id="syncOut">로그아웃</button></div><p class="msg" id="sbMsg"></p>`
-   :`<label>이메일<input id="sbEmail" type="email" autocomplete="username"></label><label>비밀번호<input id="sbPw" type="password" autocomplete="current-password"></label><div class="row"><button type="button" id="sbIn">로그인</button></div><p>업무시간기록과 같은 계정으로 로그인하면 회사·집·휴대폰 기록이 같아져요. 비밀번호는 이 기기에만 저장돼요.</p><p class="msg" id="sbMsg"></p>`;
+   :`<label>이메일<input id="sbEmail" type="email" autocomplete="username"></label><label>비밀번호<input id="sbPw" type="password" autocomplete="current-password"></label><div class="row"><button type="button" id="sbIn">로그인</button><button type="button" id="sbUp">가입</button></div><p>이미 쓰던 계정이면 로그인, 처음이면 가입하세요. 같은 계정으로 로그인하면 회사·집·휴대폰 기록이 같아져요. 친구와 기록을 보려면 각자 가입한 뒤 친구 메뉴에서 신청하세요. 비밀번호는 이 기기에만 저장돼요.</p><p class="msg" id="sbMsg"></p>`;
   if(uid){$('syncNow').onclick=async()=>{$('sbMsg').textContent='맞추는 중...';try{await fullSync();$('sbMsg').textContent='';toast('동기화했어요.')}catch(e){$('sbMsg').textContent='지금은 맞추지 못했어요.'}};
-    $('syncOut').onclick=async()=>{try{await client().auth.signOut()}catch(e){}uid='';uemail='';syncStatus();drawSync();toast('로그아웃했어요. 기록은 이 기기에 그대로 남아 있어요.')};}
-  else $('sbIn').onclick=async()=>{const c=client(),em=$('sbEmail').value.trim(),pw=$('sbPw').value;if(!em||!pw){$('sbMsg').textContent='이메일과 비밀번호를 적어 주세요.';return}
-    $('sbMsg').textContent='로그인 중...';try{const{data,error}=await c.auth.signInWithPassword({email:em,password:pw});if(error)throw error;uid=data.user.id;uemail=em;syncStatus();drawSync();toast('로그인했어요. 기록을 맞추는 중이에요.');await fullSync();subscribe();toast('동기화를 켰어요.')}catch(e){$('sbMsg').textContent='로그인하지 못했어요. 이메일과 비밀번호를 확인해 주세요.'}};
+    $('syncOut').onclick=async()=>{try{await client().auth.signOut()}catch(e){}uid='';uemail='';friends=[];reqIn=[];reqOut=[];if(viewUid)exitFriend();syncStatus();drawSync();toast('로그아웃했어요. 기록은 이 기기에 그대로 남아 있어요.')};}
+  else{$('sbIn').onclick=async()=>{const c=client(),em=$('sbEmail').value.trim(),pw=$('sbPw').value;if(!em||!pw){$('sbMsg').textContent='이메일과 비밀번호를 적어 주세요.';return}
+    $('sbMsg').textContent='로그인 중...';try{const{data,error}=await c.auth.signInWithPassword({email:em,password:pw});if(error)throw error;uid=data.user.id;uemail=em;await ensureProfile();syncStatus();drawSync();toast('로그인했어요. 기록을 맞추는 중이에요.');await fullSync();await loadFriends();subscribe();toast('동기화를 켰어요.')}catch(e){$('sbMsg').textContent='로그인하지 못했어요. 이메일과 비밀번호를 확인해 주세요.'}};
+    $('sbUp').onclick=async()=>{const c=client(),em=$('sbEmail').value.trim(),pw=$('sbPw').value;if(!em||!pw){$('sbMsg').textContent='이메일과 비밀번호를 적어 주세요.';return}
+      if(pw.length<6){$('sbMsg').textContent='비밀번호는 6자 이상으로 해 주세요.';return}
+      $('sbMsg').textContent='가입 중...';try{const{data,error}=await c.auth.signUp({email:em,password:pw});if(error)throw error;
+        if(data.session){uid=data.user.id;uemail=em;await ensureProfile();syncStatus();drawSync();toast('가입하고 로그인했어요.');await fullSync();await loadFriends();subscribe()}
+        else $('sbMsg').textContent='가입했어요. 받은 이메일에서 인증을 마친 뒤 로그인해 주세요.'}
+      catch(x){$('sbMsg').textContent=/registered|already/i.test(x?.message||'')?'이미 가입된 이메일이에요. 로그인해 주세요.':'가입하지 못했어요. 이메일 형식을 확인해 주세요.'}};
+  }
 }
-async function initSync(){const c=client();if(!c)return;try{const{data}=await c.auth.getSession();if(data&&data.session){uid=data.session.user.id;uemail=data.session.user.email||'';syncStatus();await fullSync().catch(()=>{});subscribe()}}catch(e){}}
+async function initSync(){const c=client();if(!c)return;try{const{data}=await c.auth.getSession();if(data&&data.session){uid=data.session.user.id;uemail=data.session.user.email||'';syncStatus();await ensureProfile();await fullSync().catch(()=>{});await loadFriends();subscribe()}}catch(e){}}
 
 const menuEl=document.getElementById('menu');
 if(menuEl){menuEl.querySelector('.mpop').addEventListener('click',()=>{menuEl.open=false});document.addEventListener('click',e=>{if(menuEl.open&&!menuEl.contains(e.target))menuEl.open=false})}
