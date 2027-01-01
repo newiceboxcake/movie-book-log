@@ -7323,7 +7323,8 @@ function aladin(html,text){
   const L=String(text||'').split(/\n/).map(cl).filter(Boolean),who=t=>cl(t.split(new RegExp('\\s*\\('+ROLE))[0]);
   const head=[...D.querySelectorAll('li')].find(l=>l.querySelector('a[href*="AuthorSearch="]')&&l.querySelector('a[href*="PublisherSearch="]')&&/\d{4}-\d{2}-\d{2}/.test(l.textContent));
   if(head){o.by=who(cl(head.textContent));o.pub=cl(head.querySelector('a[href*="PublisherSearch="]').textContent);
-    o.title=cl(head.closest('ul,ol,body')?.querySelector('a[href*="SearchWord=97"]')?.closest('li')?.textContent)}
+    const tl=head.closest('ul,ol,body')?.querySelector('a[href*="SearchWord=97"]')?.closest('li');
+    if(tl){const c=tl.cloneNode(true);c.querySelectorAll('a').forEach(x=>x.remove());o.title=cl(c.textContent).split('|')[0].trim()}}
   const i=L.findIndex(t=>new RegExp('\\('+ROLE+'\\).*\\d{4}-\\d{2}-\\d{2}').test(t));
   if(i>0){o.by||=who(L[i]);o.pub||=cl(L[i].replace(/\s*\d{4}-\d{2}-\d{2}.*$/,'').split(')').pop());
     if(!o.title){let j=i-1;while(j>0&&L[j]==='검색')j--;o.title=L[j]}}
