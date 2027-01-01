@@ -7243,8 +7243,8 @@ function drawCover(){
   const m=F.kind==='movie',w=F.kind==='ott',tt=$('title').value.trim(),t=$('sq').value.trim()||tt,q=encodeURIComponent(t);
   $('sq').placeholder=tt||'검색어';
   $('cvp').innerHTML=cover({kind:F.kind,title:tt||'표지',img:F.img,cover:F.cover});
-  $('find').textContent=w?'왓챠피디아에서 찾기':m?'CGV에서 찾기':'알라딘에서 찾기';
-  $('find').href=w?'https://pedia.watcha.com/ko'+(t?'/search?query='+q:''):m?'https://cgv.co.kr/tme/itgrSrch'+(t?'?swrd='+q:''):t?'https://www.aladin.co.kr/search/wsearchresult.aspx?SearchTarget=Book&SearchWord='+q:'https://www.aladin.co.kr';
+  $('find').textContent=w||m?'왓챠피디아에서 찾기':'알라딘에서 찾기';
+  $('find').href=w||m?'https://pedia.watcha.com/ko'+(t?'/search?query='+q:''):t?'https://www.aladin.co.kr/search/wsearchresult.aspx?SearchTarget=Book&SearchWord='+q:'https://www.aladin.co.kr';
   $('noImg').hidden=!F.img&&!F.cover;
 }
 // 긴 쪽을 줄여 가볍게 저장. 실제 업로드는 저장 버튼을 누를 때
@@ -7322,6 +7322,13 @@ function watcha(html,text){
   const g=G.split('/').map(cl).filter(Boolean),one=g.find(x=>!/^TV/.test(x))||g[0]||'';
   return {kind:'ott',title,genre:/버라이어티|리얼리티/.test(one)?'예능':one.replace(/^TV\s*/,'').replace(/^다큐$/,'다큐멘터리')};
 }
+// 왓챠피디아 글은 영화와 시리즈가 섞여 있음: 영화 칸에서 붙여넣었고 시리즈 표시가 없으면 영화로
+function pedia(o,t){
+  const L=t.split(/\n/).map(x=>x.trim()),i=L.findIndex(x=>/\d{4}\s*·\s*\S/.test(x)),w=i<0?'':L[i].slice(L[i].search(/\d{4}\s*·/));
+  if(F.kind!=='movie'||/TV|예능|버라이어티|리얼리티/.test(w)||w.split('·').length>3||/시즌\s*\d/.test(o.title||'')||L[i+1]==='시리즈')return [o,'ott'];
+  const m=i<0?null:L.slice(i,i+4).join(' ').match(/(?:(\d+)시간\s*)?(\d+)분|(\d+)시간/);
+  return [{...o,kind:'movie',...(m?{pages:num(m[1]||m[3])*60+num(m[2])||''}:{})},'movie'];
+}
 // 제목이 아니라 줄거리 문단을 복사한 경우
 const isStory=t=>{t=t.replace(/\s+/g,' ').trim();return t.length>90||(t.length>40&&/(?:다|요|까|데|지)[.!?…]|\.{3}|…/.test(t))};
 function loose(text){
@@ -7373,7 +7380,7 @@ async function fromLink(url){
 const imgOf=d=>[...(d?.files||[])].find(f=>f.type.startsWith('image/'));
 document.addEventListener('paste',e=>{const f=imgOf(e.clipboardData),t=e.clipboardData?.getData('text/plain')||'',fld=e.target.closest?.('input,textarea');
   const h=e.clipboardData?.getData('text/html')||'';
-  if(/왓챠피디아|watcha/i.test(t)&&(WLINE.test(t.split(/\n/).find(x=>WLINE.test(x.trim()))?.trim()||'')||/왓챠피디아\s*$/.test(t.trim()))){const o=watcha(h,t);if(o){e.preventDefault();return fillInfo(o,'ott')}}
+  if(/왓챠피디아|watcha/i.test(t)&&(WLINE.test(t.split(/\n/).find(x=>WLINE.test(x.trim()))?.trim()||'')||/왓챠피디아\s*$/.test(t.trim()))){const o=watcha(h,t);if(o){e.preventDefault();return fillInfo(...pedia(o,t))}}
   if(isCgv(t)){e.preventDefault();const o=cgv(h,t);return o?fillInfo(o,'movie'):toast('영화 정보를 찾지 못했어요. 영화 한 편의 상세 페이지에서 전체를 복사했는지 확인해 주세요.')}
   const part=new RegExp('\\('+ROLE+'\\)').test(t)&&/\d{4}-\d{2}-\d{2}/.test(t)&&aladin(h,t);
   if(part){e.preventDefault();return fillInfo(part,'book')}
@@ -7382,7 +7389,7 @@ document.addEventListener('paste',e=>{const f=imgOf(e.clipboardData),t=e.clipboa
   if(lk){e.preventDefault();return fromLink(lk[0])}
   if(/^https?:\/\/\S*cgv\.co\.kr\/\S*$/i.test(t.trim())){e.preventDefault();return toast('CGV는 링크로 읽는 걸 막아 놨어요. 왓챠피디아 링크를 붙여넣거나 CGV 페이지의 글을 복사해 주세요.')}
   // 제목 칸에 붙여넣은 글은 일부만 복사했어도 칸에 맞게 나눔. 나눌 게 없으면 평소처럼 붙여넣기
-  if(fld?.id==='title'){const o=watcha(h,t)||loose(t);if(o){e.preventDefault();const k=F.kind==='ott'&&o.kind==='movie'&&!/CGV|개봉/.test(t)?'ott':o.kind;if(k==='ott')delete o.pages;return fillInfo(o,k)}
+  if(fld?.id==='title'){const wo=watcha(h,t);if(wo){e.preventDefault();return fillInfo(...pedia(wo,t))}const o=loose(t);if(o){e.preventDefault();const k=F.kind==='ott'&&o.kind==='movie'&&!/CGV|개봉/.test(t)?'ott':o.kind;if(k==='ott')delete o.pages;return fillInfo(o,k)}
     if(isStory(t)){e.preventDefault();const q=$('sq').value.trim();if(!$('title').value&&q)$('title').value=q.slice(0,120);drawCover();
       return toast(($('title').value?`줄거리가 복사됐어요. 제목은 ‘${$('title').value.slice(0,20)}’(으)로 뒀어요. 다르면 고쳐 주세요.`:'줄거리가 복사됐어요. 작품 제목을 복사하거나 직접 적어 주세요.'))}}
   if(f&&!(fld&&t)){e.preventDefault();setImg(f,pzId(e.target))}else if(!fld&&/^https?:/.test(t)&&!/<img/i.test(h)){e.preventDefault();toast('주소 말고 이미지 복사를 눌러서 붙여넣어 주세요.')}});
