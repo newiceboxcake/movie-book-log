@@ -163,7 +163,7 @@ textarea{min-height:64px;resize:vertical}
   <div data-s="done"><label for="date" id="dL">본 날 (비우면 오늘)</label><div class="dt"><input id="date" type="date"><button type="button" data-ago="0">오늘</button><button type="button" data-ago="1">어제</button></div></div>
   <div id="logW"><span class="lb" id="logwL">본 날과 회차 (날짜를 비우면 오늘)</span><div class="dt lg"><input id="ld" type="date" aria-label="회차를 본 날"><input id="ln" inputmode="text" maxlength="9" placeholder="3 또는 3-5" aria-label="본 회차"><button type="button" id="la">추가</button></div><div class="chips" id="logL"></div></div>
   <details class="tip" id="tip"><summary id="tipB"></summary><p><span id="tipT"></span> 페이지의 <b>링크를 복사해 제목 칸에 붙여넣으면</b> 표지까지 알아서 채워져요. 링크가 안 되면 페이지의 글을 복사해 붙여넣어도 돼요</p></details>
-  <div><label for="title">제목</label><input id="title" maxlength="120" placeholder="작품 링크를 붙여넣으면 자동으로 채워져요"></div>
+  <div><label for="title">제목</label><div class="dt"><input id="title" maxlength="120" placeholder="작품 링크를 붙여넣고 적용을 누르세요"><button type="button" id="apply">적용</button></div></div>
   <div><label for="by" id="byL">감독</label><input id="by" maxlength="80"></div>
   <div id="pubW"><label for="pub">출판사</label><input id="pub" maxlength="60"></div>
   <div><label for="genre">장르</label><input id="genre" maxlength="40"><div class="chips" id="chips"></div></div>  <div data-s="wish"><label for="why">보고 싶은 이유, 볼 곳</label><input id="why" maxlength="200" placeholder="예: 친구 추천, 도서관에 있음"></div>
@@ -7430,7 +7430,7 @@ async function fromLink(url){
   fillInfo(o,o.kind);if(/^data:image\/(jpeg|png|webp|gif);base64,/.test(d.image||''))await setImg(d.image);
   if(F===f)toast(`‘${$('title').value.slice(0,24)}’ 정보${F.img?'와 표지':''}를 채웠어요. 확인하고 저장을 눌러 주세요.`)}
 const imgOf=d=>[...(d?.files||[])].find(f=>f.type.startsWith('image/'));
-document.addEventListener('paste',e=>{const f=imgOf(e.clipboardData),t=e.clipboardData?.getData('text/plain')||'',fld=e.target.closest?.('input,textarea');
+document.addEventListener('paste',e=>{const f=imgOf(e.clipboardData),t=(e.clipboardData?.getData('text/plain')||e.clipboardData?.getData('text/uri-list')||'').trim(),fld=e.target.closest?.('input,textarea');
   const h=e.clipboardData?.getData('text/html')||'';
   if(/왓챠피디아|watcha/i.test(t)&&(WLINE.test(t.split(/\n/).find(x=>WLINE.test(x.trim()))?.trim()||'')||/왓챠피디아\s*$/.test(t.trim()))){const o=watcha(h,t);if(o){e.preventDefault();return fillInfo(...pedia(o,t))}}
   if(isCgv(t)){e.preventDefault();const o=cgv(h,t);return o?fillInfo(o,'movie'):toast('영화 정보를 찾지 못했어요. 영화 한 편의 상세 페이지에서 전체를 복사했는지 확인해 주세요.')}
@@ -7438,13 +7438,14 @@ document.addEventListener('paste',e=>{const f=imgOf(e.clipboardData),t=e.clipboa
   if(part){e.preventDefault();return fillInfo(part,'book')}
   if(t.length>200&&/알라딘|aladin/i.test(t+h)){e.preventDefault();const o=aladin(h,t);return o?fillInfo(o,'book'):toast('책 정보를 찾지 못했어요. 책 한 권의 페이지에서 전체를 복사했는지 확인해 주세요.')}
   const lk=t.trim().length<400&&t.match(/https?:\/\/(?:[\w-]+\.)*(?:watcha\.com|aladin\.co\.kr|aladin\.kr)\/[^\s"'<>]*/i);
-  if(lk){e.preventDefault();return fromLink(lk[0])}
+  if(lk&&fld?.id!=='title'){e.preventDefault();return fromLink(lk[0])}
   if(/^https?:\/\/\S*cgv\.co\.kr\/\S*$/i.test(t.trim())){e.preventDefault();return toast('CGV는 링크로 읽는 걸 막아 놨어요. 왓챠피디아 링크를 붙여넣거나 CGV 페이지의 글을 복사해 주세요.')}
   // 제목 칸에 붙여넣은 글은 일부만 복사했어도 칸에 맞게 나눔. 나눌 게 없으면 평소처럼 붙여넣기
   if(fld?.id==='title'){const wo=watcha(h,t);if(wo){e.preventDefault();return fillInfo(...pedia(wo,t))}const o=loose(t);if(o){e.preventDefault();const k=F.kind==='ott'&&o.kind==='movie'&&!/CGV|개봉/.test(t)?'ott':o.kind;if(k==='ott')delete o.pages;return fillInfo(o,k)}
     if(isStory(t)){e.preventDefault();const q=$('sq').value.trim();if(!$('title').value&&q)$('title').value=q.slice(0,120);drawCover();
       return toast(($('title').value?`줄거리가 복사됐어요. 제목은 ‘${$('title').value.slice(0,20)}’(으)로 뒀어요. 다르면 고쳐 주세요.`:'줄거리가 복사됐어요. 작품 제목을 복사하거나 직접 적어 주세요.'))}}
   if(f&&!(fld&&t)){e.preventDefault();setImg(f,pzId(e.target))}else if(!fld&&/^https?:/.test(t)&&!/<img/i.test(h)){e.preventDefault();toast('주소 말고 이미지 복사를 눌러서 붙여넣어 주세요.')}});
+$('apply').onclick=()=>{const m=$('title').value.trim().match(/^https?:\/\/(?:[\w-]+\.)*(?:watcha\.com|aladin\.co\.kr|aladin\.kr)\/\S*$/i);if(m)return fromLink(m[0]);toast('제목 칸에 작품 링크를 붙여넣은 뒤 적용을 눌러 주세요')};
 $('f').ondragover=e=>{if(e.dataTransfer.types.includes('Files')){e.preventDefault();$('f').classList.add('drop')}};
 $('f').ondragleave=()=>$('f').classList.remove('drop');
 $('f').ondrop=e=>{$('f').classList.remove('drop');const f=imgOf(e.dataTransfer);if(f){e.preventDefault();setImg(f)}};
