@@ -7174,7 +7174,7 @@ function card(e,ns){
   if(e.st==='done')x=(rate?`<p class="rt" role="img" aria-label="별점 ${rate}점">${stars(rate)}</p>`:'')+(e.memo?`<p class="memo">${esc(e.memo)}</p>`:'');
   if(ns?.length)x=`<p class="memo">${dtxt(K,ns)}</p>`+x;
   else if(e.st==='now'&&K==='ott'&&lgs(e).length){const [d,n]=byDay(lgs(e))[0];x+=`<p class="meta">마지막: ${esc(d.slice(5).replace('-','.'))} ${eps(n)}</p>`}
-  const a=e.st==='wish'?`<button class="pri" data-a="now">${m?'보기':'읽기'} 시작</button><button data-a="done">${m?'봤어요':'읽었어요'}</button>`:e.st==='now'&&K==='ott'?`<button class="pri" data-a="ep">+1화 봤어요</button><button data-a="done">다 봤어요</button>`:e.st==='now'?`<button class="pri" data-a="done">다 ${m?'봤어요':'읽었어요'}</button>`:'';
+  const a=e.st==='wish'?`<button class="pri" data-a="now">${m?'보기':'읽기'} 시작</button><button data-a="done">${m?'봤어요':'읽었어요'}</button>`:e.st==='now'&&K==='ott'?`<button class="pri" data-a="ep">+1화 봤어요</button><button data-a="done">다 봤어요</button>`:e.st==='now'&&K==='book'?`<button class="pri" data-a="more">더 읽었어요</button><button data-a="done">다 읽었어요</button>`:e.st==='now'?`<button class="pri" data-a="done">다 ${m?'봤어요':'읽었어요'}</button>`:'';
   return `<article class="card${hit===e.id?' hit':''}" data-id="${esc(e.id)}"><div class="cw">${cover(e)}<div class="pz" contenteditable="true" inputmode="none" role="textbox" spellcheck="false" aria-label="${esc(e.title)} 표지 붙여넣는 곳" tabindex="-1"></div></div><div><h3>${esc(e.title)}</h3><p class="meta">${[KIND[K],e.by,e.kind==='book'&&e.pub,e.genre].filter(Boolean).map(esc).join(' · ')}</p>${x}<div class="acts">${a}${e.st==='done'?`<button data-a="date" title="날짜 바꾸기">${e.date?esc(String(e.date).replace(/-/g,'.')):'날짜 적기'}</button>`:''}<details class="cmenu"><summary aria-label="더보기">⋯</summary><div class="cpop"><button data-a="edit">수정</button>${e.sample?'':'<button data-a="del">삭제</button>'}</div></details></div></div></article>`;
 }
 function draw(){
@@ -7440,6 +7440,7 @@ $('out').onclick=async ev=>{const y=ev.target.closest('[data-y]');if(y){S.year+=
   const b=ev.target.closest('[data-a]');if(!b)return;const e=all().find(r=>r.id===b.closest('.card').dataset.id),a=b.dataset.a;if(!e)return;
   if(a==='date')return fill(e,'done','date');
   if(a==='edit')return fill(e,e.st,'title');
+  if(a==='more')return fill(e,'now','ln');
   if(a==='done')return fill(e,'done','date');
   if(a==='now'&&e.sample)return fill(e,'now','page');
   if(a==='ep'&&e.sample)return toast('예시예요. 새로 적기로 기록을 먼저 만들어 주세요.');
