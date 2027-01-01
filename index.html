@@ -168,7 +168,7 @@ textarea{min-height:64px;resize:vertical}
   <div class="two end"><button class="go" id="save">저장</button><button type="button" id="cancel">취소</button></div>
 </form></section>
 <main class="main"><p class="note" id="note" role="status">기록을 불러오는 중이에요.</p><div id="out"></div></main>
-</div></div>
+</div><div class="sbar"><span id="sbN"></span><span id="sbT"></span></div></div>
 
 <style>
 .task{position:fixed;inset:auto 0 0;height:40px;display:flex;align-items:stretch;gap:10px;z-index:8;color:#eaf2fb;background:linear-gradient(#3f74ab 0,#1f456e 7%,#132a43 55%,#0b1726);border-top:1px solid #8fc0f0;box-shadow:inset 0 1px 0 #ffffff33}
@@ -192,8 +192,9 @@ textarea{min-height:64px;resize:vertical}
 .frl .fb{display:flex;gap:5px;flex-wrap:wrap;flex:none}.frl .fb button{min-height:30px;padding:3px 10px}
 #roBar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:8px 12px;background:#fff7d6;border-bottom:1px solid #e3d9a0}#roBar b{color:var(--navy)}
 .ro .panel,.ro #add,.ro .acts,.ro .card .cmenu,.ro .card .pz{display:none!important}
+.sbar{display:none;justify-content:space-between;gap:12px;padding:8px 14px calc(env(safe-area-inset-bottom,0px) + 8px);font-size:12px;color:var(--sub);background:linear-gradient(#f3f8fd,var(--end) 70%);border-top:1px solid #a7c3e0;box-shadow:inset 0 1px 0 #fff}:root[data-theme=classic] .sbar,:root[data-theme=xp] .sbar,:root[data-theme=win11] .sbar{background:var(--end);border-top-color:#b5b5b0}
 .noauth .panel,.noauth #add,.noauth .st{display:none!important}
-@media(max-width:860px){body{padding-top:6px;padding-bottom:0}.task{display:none!important}.toast{bottom:calc(env(safe-area-inset-bottom,0px) + 14px)}.main,.panel.open{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 24px)}:root{--end:#fff}:root[data-theme=classic]{--end:#c0c0c0}:root:has(.panel.open){--end:#c7ddf3}:root[data-theme=classic]:has(.panel.open){--end:#c0c0c0}html,body{background-color:var(--end)!important}.win{box-shadow:none!important;border-bottom:0!important}.end{position:static;margin:6px -12px 0}}
+@media(max-width:860px){body{padding-top:6px;padding-bottom:0}.task{display:none!important}.toast{bottom:calc(env(safe-area-inset-bottom,0px) + 14px)}.main,.panel.open{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 24px)}:root{--end:#dfeaf6}:root[data-theme=xp]{--end:#ece9d8}:root[data-theme=classic]{--end:#c0c0c0}:root[data-theme=win11]{--end:#f1f4f9}html,body{background:var(--end)!important}body{padding:0!important}.win{min-height:100vh;min-height:100lvh;border:0!important;border-radius:0!important;box-shadow:none!important}.win>h1{border-radius:0!important}.sbar{display:flex!important}.end{position:static;margin:6px -12px 0}}
 @media(min-width:861px) and (min-height:560px){.noauth .cols{grid-template-columns:minmax(0,1fr)}}
 #bar #sync{max-width:10em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #bar #sync.on::before{content:"";display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:#3fae34;vertical-align:middle}
@@ -7195,6 +7196,7 @@ function draw(){
   $('tabs').innerHTML=TABS.map(([k,t])=>`<button data-tab="${k}" aria-pressed="${S.tab===k}">${t}${k==='sum'?'':` (${n(k)})`}</button>`).join('');
   $('kinds').innerHTML=[['','전체'],...Object.entries(KIND)].map(([k,t])=>btn('kind',k,t,S.kind===k)).join('');
   $('q').hidden=$('sort').hidden=sum;$('panel').classList.toggle('open',S.open);
+  $('sbN').textContent=!uid&&!viewUid?'로그인 전':sum?`기록 ${A.length}개`:`${n(S.tab)}개 항목`;$('sbT').textContent=sum?'한눈에':`전체 ${A.length}개`;
   if(!loaded){$('out').innerHTML='';return}
   document.querySelector('.win').classList.toggle('noauth',!uid&&!viewUid);
   if(!uid&&!viewUid){$('note').hidden=true;$('out').innerHTML='<div class="empty"><b>로그인이 필요해요</b>오른쪽 위 ‘로그인’을 눌러 로그인하면 기록이 보여요. 친구 기록도 로그인한 뒤에 볼 수 있어요.</div>';return}
