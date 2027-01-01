@@ -156,7 +156,7 @@ textarea{min-height:64px;resize:vertical}
   <div class="three" id="fSt"></div>
   <div data-s="done"><label for="date" id="dL">본 날 (비우면 오늘)</label><div class="dt"><input id="date" type="date"><button type="button" data-ago="0">오늘</button><button type="button" data-ago="1">어제</button></div></div>
   <div id="logW"><span class="lb" id="logwL">본 날과 회차 (날짜를 비우면 오늘)</span><div class="dt lg"><input id="ld" type="date" aria-label="회차를 본 날"><input id="ln" inputmode="text" maxlength="9" placeholder="3 또는 3-5" aria-label="본 회차"><button type="button" id="la">추가</button></div><div class="chips" id="logL"></div></div>
-  <details class="tip" id="tip"><summary id="tipB"></summary><p><span id="tipT"></span> 페이지의 글을 복사해 제목 칸에 붙여넣으면 칸마다 알아서 들어가요. 컴퓨터는 Ctrl+A, Ctrl+C로 전체 복사</p></details>
+  <details class="tip" id="tip"><summary id="tipB"></summary><p><span id="tipT"></span> 페이지의 글을 복사해 제목 칸에 붙여넣으면 칸마다 알아서 들어가요. 컴퓨터는 Ctrl+A, Ctrl+C로 전체 복사, 휴대폰은 제목부터 연도·장르 줄까지 복사하면 돼요. 제목만 복사해도 괜찮아요</p></details>
   <div><label for="title">제목</label><input id="title" maxlength="120" placeholder="복사한 내용을 여기에 붙여넣기"></div>
   <div><label for="by" id="byL">감독</label><input id="by" maxlength="80"></div>
   <div id="pubW"><label for="pub">출판사</label><input id="pub" maxlength="60"></div>
@@ -7309,18 +7309,20 @@ function cgv(html,text){
   return o.title?o:null;
 }
 // 페이지 일부, 창 제목, '감독: 이름' 같은 글을 칸별로 나눔
-const WLINE=/^\d{4}\s*·\s*\S.*·\s*\S/;
+const WLINE=/^\d{4}\s*·\s*\S/;
 function watcha(html,text){
-  const cl=t=>String(t||'').replace(/\s+/g,' ').trim(),L=String(text||'').split(/\n/).map(cl).filter(Boolean);
+  const cl=t=>String(t||'').replace(/\s+/g,' ').trim(),L=String(text||'').replace(/([^\n\d])\s*(\d{4}\s*·\s*\S)/g,'$1\n$2').split(/\n/).map(cl).filter(Boolean); // 한 줄로 붙어 복사된 것도 나눔
   const tab=L[0]?.match(/^(.+?)\s*(?:\(\d{4}\))?\s*-\s*왓챠피디아$/);if(tab)return {kind:'ott',title:tab[1]};
-  const i=L.findIndex(t=>WLINE.test(t));if(i<1)return null;
+  const i=L.findIndex(t=>WLINE.test(t));if(i<0)return null;
   const D=new DOMParser().parseFromString(html||'','text/html'),nav=/^(검색|로그인|회원가입|지우기|영화|시리즈|책|웹툰|콘텐츠.*검색)$/;
   // 상세 페이지는 제목, 원제, '연도 · 채널 · 장르' 순서
-  const title=cl(D.querySelector('h1')?.textContent)||(i>=2&&!nav.test(L[i-2])?L[i-2]:L[i-1]);
+  const title=cl(D.querySelector('h1')?.textContent)||(i>=2&&!nav.test(L[i-2])&&!/^(?:시리즈|영화)$/.test(L[i-2])&&L[i-2].length<80?L[i-2]:L[i-1]||'');
   const G=L[i].split('·').slice(1).map(cl).find(t=>/드라마|예능|애니|다큐|스릴러|로맨스|코미디|액션|SF|판타지|범죄|공포|버라이어티|리얼리티|가족|미스터리/.test(t))||'';
   const g=G.split('/').map(cl).filter(Boolean),one=g.find(x=>!/^TV/.test(x))||g[0]||'';
   return {kind:'ott',title,genre:/버라이어티|리얼리티/.test(one)?'예능':one.replace(/^TV\s*/,'').replace(/^다큐$/,'다큐멘터리')};
 }
+// 제목이 아니라 줄거리 문단을 복사한 경우
+const isStory=t=>{t=t.replace(/\s+/g,' ').trim();return t.length>90||(t.length>40&&/(?:다|요|까|데|지)[.!?…]|\.{3}|…/.test(t))};
 function loose(text){
   const cl=t=>t.replace(/\s+/g,' ').trim(),L=String(text||'').replace(/https?:\/\/\S+/g,'').split(/\n/).map(cl).filter(t=>t&&!/^(무료배송|소득공제|검색|공유하기|무료배송 ?소득공제)$/.test(t)),o={};
   if(!L.length)return null;
@@ -7346,7 +7348,7 @@ function loose(text){
   if(!o.pages&&o.kind==='book'){const q=L.join(' ').match(/(?:^|\s)(\d{2,4})쪽/);if(q)o.pages=q[1]}
   return o.kind&&(o.title||o.by)?o:null;
 }
-function fillInfo(o,kind){F.kind=kind;for(const k of ['title','by','pub','genre','pages'])if((kind==='book'||k!=='pub')&&(o[k]||!F.id))$(k).value=String(o[k]||'').slice(0,120);
+function fillInfo(o,kind){F.kind=kind;if(!o.title)o={...o,title:$('title').value||$('sq').value.trim()};for(const k of ['title','by','pub','genre','pages'])if((kind==='book'||k!=='pub')&&(o[k]||!F.id))$(k).value=String(o[k]||'').slice(0,120);
   S.open=true;$('panel').classList.add('open');drawForm();toast(`‘${$('title').value||'제목 없음'}’ 정보를 채웠어요. ${o.by||kind==='ott'?'':(kind==='book'?'저자':'감독')+' 칸은 못 채워서 직접 적어 주세요. '}표지는 이미지 복사로 따로 넣어 주세요.`)}
 const imgOf=d=>[...(d?.files||[])].find(f=>f.type.startsWith('image/'));
 document.addEventListener('paste',e=>{const f=imgOf(e.clipboardData),t=e.clipboardData?.getData('text/plain')||'',fld=e.target.closest?.('input,textarea');
@@ -7358,7 +7360,9 @@ document.addEventListener('paste',e=>{const f=imgOf(e.clipboardData),t=e.clipboa
   if(t.length>200&&/알라딘|aladin/i.test(t+h)){e.preventDefault();const o=aladin(h,t);return o?fillInfo(o,'book'):toast('책 정보를 찾지 못했어요. 책 한 권의 페이지에서 전체를 복사했는지 확인해 주세요.')}
   if(/^https?:\/\/\S*(?:aladin\.co\.kr|cgv\.co\.kr|watcha\.com)\/\S*$/.test(t.trim())){e.preventDefault();return toast('주소만으로는 정보를 읽을 수 없어요. 상세 페이지의 글을 복사해서 붙여넣어 주세요.')}
   // 제목 칸에 붙여넣은 글은 일부만 복사했어도 칸에 맞게 나눔. 나눌 게 없으면 평소처럼 붙여넣기
-  if(fld?.id==='title'){const o=watcha(h,t)||loose(t);if(o){e.preventDefault();const k=F.kind==='ott'&&o.kind==='movie'&&!/CGV|개봉/.test(t)?'ott':o.kind;if(k==='ott')delete o.pages;return fillInfo(o,k)}}
+  if(fld?.id==='title'){const o=watcha(h,t)||loose(t);if(o){e.preventDefault();const k=F.kind==='ott'&&o.kind==='movie'&&!/CGV|개봉/.test(t)?'ott':o.kind;if(k==='ott')delete o.pages;return fillInfo(o,k)}
+    if(isStory(t)){e.preventDefault();const q=$('sq').value.trim();if(!$('title').value&&q)$('title').value=q.slice(0,120);drawCover();
+      return toast(($('title').value?`줄거리가 복사됐어요. 제목은 ‘${$('title').value.slice(0,20)}’(으)로 뒀어요. 다르면 고쳐 주세요.`:'줄거리가 복사됐어요. 작품 제목을 복사하거나 직접 적어 주세요.'))}}
   if(f&&!(fld&&t)){e.preventDefault();setImg(f,pzId(e.target))}else if(!fld&&/^https?:/.test(t)&&!/<img/i.test(h)){e.preventDefault();toast('주소 말고 이미지 복사를 눌러서 붙여넣어 주세요.')}});
 $('f').ondragover=e=>{if(e.dataTransfer.types.includes('Files')){e.preventDefault();$('f').classList.add('drop')}};
 $('f').ondragleave=()=>$('f').classList.remove('drop');
