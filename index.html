@@ -40,6 +40,12 @@ svg{flex:none}
 .bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:9px 12px;background:linear-gradient(#eef4fb,#e0ebf6);border-bottom:1px solid #b9cde3}
 .bar input{flex:1 1 9em;max-width:260px}
 .bar .sp{margin-left:auto}
+.menu{position:relative;display:inline-block}
+.menu>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-height:28px;padding:3px 13px;border:1px solid #8aa7c7;border-radius:4px;background:linear-gradient(#fdfefe,#eaf1f8 48%,#dce7f3 50%,#e7f0fa);box-shadow:inset 0 1px 0 #fff;font-weight:700;letter-spacing:2px}
+.menu>summary::-webkit-details-marker{display:none}
+.menu[open]>summary{border-color:#3c7fb1;box-shadow:0 0 5px #90d0f8}
+.mpop{position:absolute;right:0;top:calc(100% + 5px);z-index:15;display:flex;flex-direction:column;gap:5px;padding:7px;min-width:140px;background:linear-gradient(#f3f8fd,#e3edf8);border:1px solid #5a7ba6;border-radius:7px;box-shadow:0 10px 24px #00000055}
+.mpop button{width:100%}
 .cols{display:grid;grid-template-columns:330px minmax(0,1fr)}
 @media(min-width:861px) and (min-height:560px){body{overflow:hidden}.win{height:100%;display:flex;flex-direction:column}.cols{flex:1;min-height:0}.panel,.main{overflow-y:auto}}
 @media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}.panel:not(.open){display:none}}
@@ -54,9 +60,11 @@ svg{flex:none}
   <select id="sort" aria-label="정렬"><option value="new">최근 순</option><option value="rate">별점 순</option><option value="name">제목 순</option></select>
   <span class="sp"></span><button id="luck">아무거나 골라줘</button>
   <button id="add">새로 적기</button>
-  <button id="sync" title="기기끼리 기록 맞추기">동기화</button>
-  <button id="backup" title="기록을 파일로 저장">백업</button>
-  <button id="imp" title="백업 파일 불러오기">불러오기</button>
+  <details class="menu" id="menu"><summary aria-label="더보기">⋯</summary><div class="mpop">
+    <button id="sync" title="기기끼리 기록 맞추기">동기화</button>
+    <button id="backup" title="기록을 파일로 저장">백업</button>
+    <button id="imp" title="백업 파일 불러오기">불러오기</button>
+  </div></details>
   <input type="file" id="impf" accept="application/json,.json" hidden>
 </div>
 
@@ -7416,6 +7424,8 @@ function drawSync(){
 }
 async function initSync(){const c=client();if(!c)return;try{const{data}=await c.auth.getSession();if(data&&data.session){uid=data.session.user.id;uemail=data.session.user.email||'';syncStatus();await fullSync().catch(()=>{});subscribe()}}catch(e){}}
 
+const menuEl=document.getElementById('menu');
+if(menuEl){menuEl.querySelector('.mpop').addEventListener('click',()=>{menuEl.open=false});document.addEventListener('click',e=>{if(menuEl.open&&!menuEl.contains(e.target))menuEl.open=false})}
 const hot=window.claude?.hot;
 hot?.snapshot(()=>({S,F,v:Object.fromEntries(FIELDS.map(k=>[k,$(k).value])),q:$('q').value,sq:$('sq').value}));
 const start=d=>{if(d?.F){S={...S,...d.S};F={...F,...d.F};FIELDS.forEach(k=>$(k).value=d.v?.[k]??'');$('q').value=d.q||'';$('sq').value=d.sq||''}else if(S.tab!=='sum')F.st=S.tab;draw();drawForm()};
