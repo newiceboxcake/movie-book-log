@@ -58,8 +58,7 @@ svg{flex:none}
   <span id="kinds" style="display:flex;gap:4px"></span>
   <input id="q" type="search" placeholder="제목, 감독, 저자 찾기" aria-label="찾기">
   <select id="sort" aria-label="정렬"><option value="new">최근 순</option><option value="rate">별점 순</option><option value="name">제목 순</option></select>
-  <span class="sp"></span><button id="luck">아무거나 골라줘</button>
-  <button id="add">새로 적기</button>
+  <span class="sp"></span><button id="add">새로 적기</button>
   <details class="menu" id="menu"><summary aria-label="더보기">⋯</summary><div class="mpop">
     <button id="sync" title="기기끼리 기록 맞추기">동기화</button>
     <button id="backup" title="기록을 파일로 저장">백업</button>
@@ -7118,7 +7117,7 @@ function draw(){
   const A=all().filter(e=>!S.kind||e.kind===S.kind),n=k=>A.filter(e=>e.st===k).length,sum=S.tab==='sum';
   $('tabs').innerHTML=TABS.map(([k,t])=>`<button data-tab="${k}" aria-pressed="${S.tab===k}">${t}${k==='sum'?'':` (${n(k)})`}</button>`).join('');
   $('kinds').innerHTML=[['','전체'],...Object.entries(KIND)].map(([k,t])=>btn('kind',k,t,S.kind===k)).join('');
-  $('luck').hidden=S.tab!=='wish';$('q').hidden=$('sort').hidden=sum;$('panel').classList.toggle('open',S.open);
+  $('q').hidden=$('sort').hidden=sum;$('panel').classList.toggle('open',S.open);
   if(!loaded){$('out').innerHTML='';return}
   if(col){$('note').hidden=rows.length>0;if(!rows.length)$('note').textContent='지금 보이는 건 예시예요. 첫 기록을 저장하면 예시는 사라져요.'}
   if(sum)return drawSum(A);
@@ -7331,8 +7330,6 @@ $('kinds').onclick=e=>{const b=e.target.closest('[data-kind]');if(!b)return;S.ki
 $('q').oninput=$('sort').onchange=draw;
 $('add').onclick=$('st').onclick=()=>fill(null,null,'title');
 $('cancel').onclick=()=>{S.open=false;fill();draw()};
-$('luck').onclick=()=>{const L=all().filter(e=>e.st==='wish'&&(!S.kind||e.kind===S.kind));if(!L.length)return toast('위시리스트가 비어 있어요.');
-  const P=L.length>1?L.filter(e=>e.id!==hit):L,p=P[Math.floor(Math.random()*P.length)];hit=p.id;$('q').value='';draw();document.querySelector('.hit')?.scrollIntoView({block:'nearest'});toast(`오늘은 ‘${p.title}’ 어때요?`)};
 $('f').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(b.id==='la'){showErr(addLog());return drawForm()}
   if(d.ld){const gone=F.log.filter(x=>x.d===d.ld).map(x=>x.n);F.log=F.log.filter(x=>x.d!==d.ld);if(gone.includes(num($('page').value)))$('page').value=Math.max(0,...F.log.map(x=>x.n))||'';return drawForm()}
