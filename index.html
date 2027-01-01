@@ -7284,10 +7284,71 @@ function drawSum(A){
   const M=Array.from({length:12},(_,i)=>{const L=D.filter(e=>+String(e.date).slice(5,7)===i+1),c=k=>ct(L,k);return [c('movie'),c('book'),c('ott')]}),mx=Math.max(1,...M.map(a=>a[0]+a[1]+a[2]));
   const show=k=>!S.kind||S.kind===k,nEp=A.filter(e=>kd(e)==='ott').flatMap(lgs).filter(x=>x.d.startsWith(S.year+'-')).length;
   const T=[...R].sort((x,y)=>num(y.rate)-num(x.rate)).slice(0,5);
-  $('out').innerHTML=`<div class="yr">${show('movie')?`<p>본 영화<b>${ct(D,'movie')}편</b></p>`:''}${show('book')?`<p>읽은 책<b>${ct(D,'book')}권</b></p>`:''}${show('ott')?`<p>다 본 OTT<b>${ct(D,'ott')}편</b></p><p>본 회차<b>${nEp}화</b></p>`:''}<p>평균 별점<b>${R.length?(R.reduce((s,e)=>s+Math.min(5,num(e.rate)),0)/R.length).toFixed(1):'없음'}</b></p><div class="nv"><button data-y="-1" aria-label="이전 해">◀</button><strong>${S.year}년</strong><button data-y="1" aria-label="다음 해" ${S.year>=new Date().getFullYear()?'disabled':''}>▶</button></div></div>`
+  $('out').innerHTML=`<div class="yr">${show('movie')?`<p>본 영화<b>${ct(D,'movie')}편</b></p>`:''}${show('book')?`<p>읽은 책<b>${ct(D,'book')}권</b></p>`:''}${show('ott')?`<p>다 본 OTT<b>${ct(D,'ott')}편</b></p><p>본 회차<b>${nEp}화</b></p>`:''}<p>평균 별점<b>${R.length?(R.reduce((s,e)=>s+Math.min(5,num(e.rate)),0)/R.length).toFixed(1):'없음'}</b></p><div class="nv"><button data-y="-1" aria-label="이전 해">◀</button><strong>${S.year}년</strong><button data-y="1" aria-label="다음 해" ${S.year>=new Date().getFullYear()?'disabled':''}>▶</button><button id="expImg" type="button" title="이 해의 한눈에 화면을 이미지로 저장">이미지 저장</button></div></div>`
   +'<div class="side"><div>'+calendar(A)+'</div><div class="sum2">'+(T.length?`<div><h2>별점 높은 순</h2><ol class="best">${T.map(e=>`<li><span class="rt" role="img" aria-label="별점 ${num(e.rate)}점">${stars(Math.min(5,num(e.rate)))}</span><strong>${esc(e.title)}</strong><span class="meta">${KIND[kd(e)]}${e.by?' · '+esc(e.by):''}</span></li>`).join('')}</ol></div>`:'')
   +`<div><h2>달마다 본 것</h2>`+M.map(([x,y,z],i)=>`<div class="mo"><button data-gm="${i}">${i+1}월</button><div class="pb"><i style="width:${(x+y+z)/mx*100}%"></i></div><span>${[x&&`영화 ${x}편`,y&&`책 ${y}권`,z&&`OTT ${z}편`].filter(Boolean).join(', ')||'없음'}</span></div>`).join('')+'</div></div></div>';
 }
+// 한눈에 화면의 달력을 4x6 엽서 크기(1200x1800) 흑백 이미지로 저장. 왼쪽 위에 년월과 사용자 이름
+async function sumImage(){
+  if(!uid&&!viewUid)return toast('로그인한 뒤에 저장할 수 있어요.');
+  const y=S.year,m=S.mon,pre=y+'-'+String(m+1).padStart(2,'0')+'-',A=all();
+  const by={};
+  [...A].sort((a,b)=>num(a.created)-num(b.created)).forEach(e=>{const g={},K=kd(e),at=d=>g[d]||={e,ns:[],fin:false};
+    if(K==='ott'||(K==='book'&&bookCal==='all'))lgs(e).forEach(x=>{if(x.d.startsWith(pre))at(x.d).ns.push(num(x.n))});
+    if(e.st==='done'&&String(e.date).startsWith(pre))at(e.date).fin=true;
+    for(const d in g)(by[d]||=[]).push(g[d])});
+  const D=A.filter(e=>e.st==='done'&&String(e.date).startsWith(pre)),R=D.filter(e=>num(e.rate));
+  const ct=k=>D.filter(e=>kd(e)===k).length,ep=A.filter(e=>kd(e)==='ott').flatMap(lgs).filter(x=>x.d.startsWith(pre)).length;
+  const avg=R.length?(R.reduce((s,e)=>s+Math.min(5,num(e.rate)),0)/R.length).toFixed(1):'';
+  const who=($('roName')?.textContent||uemail||'').split('@')[0]||'';
+  // 4x6 엽서 (300dpi): 1200 x 1800
+  const W=1200,H=1800,P=60,cw=(W-P*2)/7,TOP=196,WH=44,BOT=H-P,rows=Math.ceil((new Date(y,m,1).getDay()+new Date(y,m+1,0).getDate())/7),CH=Math.floor((BOT-(TOP+WH))/rows);
+  const lead=new Date(y,m,1).getDay(),last=new Date(y,m+1,0).getDate();
+  const FT='"Malgun Gothic","Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif',INK='#000';
+  const srcs=[...new Set(Object.values(by).flat().map(v=>okId(v.e.cover)).filter(Boolean))],imgs={};
+  await Promise.all(srcs.map(s=>new Promise(res=>{const im=new Image();im.onload=()=>{imgs[s]=im;res()};im.onerror=res;im.src=s})));
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const fit=(t,max,size,w)=>{let s=size;x.font=`${w} ${s}px ${FT}`;while(x.measureText(t).width>max&&s>18){s-=2;x.font=`${w} ${s}px ${FT}`}return t};
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle=INK;x.strokeStyle=INK;
+  // 왼쪽 위: 년월과 사용자
+  x.textBaseline='alphabetic';x.font=`700 48px ${FT}`;x.fillText(`${y}년 ${m+1}월`,P,100);
+  if(who){x.font=`400 16px ${FT}`;x.fillText(fit(who,W-P*2,16,400),P,128)}
+  // 이번 달 요약
+  const st=[ct('movie')&&`영화 ${ct('movie')}편`,ct('book')&&`책 ${ct('book')}권`,ct('ott')&&`OTT ${ct('ott')}편`,ep&&`${ep}화 시청`,avg&&`별점 ${avg}`].filter(Boolean).join('  ·  ')||'이 달에 다 본 기록이 없어요';
+  x.fillText(fit(st,W-P*2,16,400),P,156);
+  // 요일 줄
+  x.lineWidth=3;x.beginPath();x.moveTo(P,TOP);x.lineTo(W-P,TOP);x.stroke();
+  ['일','월','화','수','목','금','토'].forEach((d,i)=>{x.font=`700 26px ${FT}`;x.textAlign='center';x.fillText(d,P+cw*i+cw/2,TOP+WH-10)});
+  x.textAlign='left';
+  x.beginPath();x.moveTo(P,TOP+WH);x.lineTo(W-P,TOP+WH);x.stroke();
+  const tile=(v,rx,ry,rw,rh,extra)=>{
+    x.save();x.beginPath();x.rect(rx,ry,rw,rh);x.clip();
+    const im=imgs[okId(v.e.cover)];
+    if(im){const k=Math.max(rw/im.naturalWidth,rh/im.naturalHeight),dw=im.naturalWidth*k,dh=im.naturalHeight*k;x.drawImage(im,rx+(rw-dw)/2,ry+(rh-dh)/2,dw,dh)}
+    else{x.strokeStyle=INK;x.lineWidth=2;x.strokeRect(rx+1,ry+1,rw-2,rh-2);x.fillStyle=INK;x.font=`400 16px ${FT}`;x.fillText(fit(String(v.e.title||''),rw-12,16,400),rx+6,ry+rh/2+8)}
+    if(extra>0){x.fillStyle=INK;x.fillRect(rx+rw-64,ry+rh-38,64,38);x.fillStyle='#fff';x.font=`700 16px ${FT}`;x.fillText(`+${extra}`,rx+rw-54,ry+rh-10)}
+    x.restore()};
+  for(let n=1;n<=last;n++){
+    const idx=lead+n-1,cx=P+(idx%7)*cw,cy=TOP+WH+Math.floor(idx/7)*CH,k=pre+String(n).padStart(2,'0'),L=by[k]||[];
+    // 사진은 칸 전체를 채움
+    const L4=L.slice(0,4),ex=L.length>4?L.length-3:0,g=3,h2=(CH-g)/2,w2=(cw-g)/2;
+    if(L4.length===1)tile(L4[0],cx,cy,cw,CH,0);
+    else if(L4.length===2){tile(L4[0],cx,cy,w2,CH,0);tile(L4[1],cx+w2+g,cy,w2,CH,0)}
+    else L4.forEach((v,q)=>{const r=Math.floor(q/2),c2=q%2;tile(v,cx+c2*(w2+g),cy+r*(h2+g),w2,h2,q===3?ex:0)});
+    x.strokeStyle=INK;x.lineWidth=1.5;x.strokeRect(cx,cy,cw,CH);
+    // 날짜 숫자: 사진 위에서도 보이도록 흰 글씨에 검은 테두리
+    x.font=`700 16px ${FT}`;x.lineWidth=3;x.strokeStyle=INK;x.fillStyle=L.length?'#fff':INK;
+    if(L.length){x.strokeText(String(n),cx+8,cy+28);x.fillText(String(n),cx+8,cy+28)}else x.fillText(String(n),cx+8,cy+28);
+  }
+  // 바깥 테두리
+  x.strokeStyle=INK;x.lineWidth=3;x.strokeRect(P,TOP,W-P*2,WH+rows*CH);
+  c.toBlob(b=>{
+    const name=`영화책기록-${y}-${String(m+1).padStart(2,'0')}.png`,file=new File([b],name,{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:`${y}년 ${m+1}월 기록`}).catch(()=>{});return}
+    const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+  },'image/png');
+}
+document.addEventListener('click',e=>{if(e.target.closest?.('#expImg'))sumImage()});
 // 표지 파일을 못 불러오면 제목으로 그린 표지로 되돌림
 document.addEventListener('error',e=>{if(e.target.closest?.('.tl'))return e.target.remove();const d=e.target.closest?.('.cv.pic');if(d)d.outerHTML=cover({title:d.dataset.t,kind:d.dataset.k})},true);
 function drawCover(){
