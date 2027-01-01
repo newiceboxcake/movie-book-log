@@ -48,7 +48,7 @@ svg{flex:none}
 .mpop button{width:100%}
 .cols{display:grid;grid-template-columns:330px minmax(0,1fr)}
 @media(min-width:861px) and (min-height:560px){body{overflow:hidden}.win{height:100%;display:flex;flex-direction:column}.cols{flex:1;min-height:0}.panel,.main{overflow-y:auto}}
-@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}.panel:not(.open){display:none}}
+@media(max-width:860px){html,body{height:100%}body{overflow:hidden}.win{height:100%;display:flex;flex-direction:column}.cols{grid-template-columns:minmax(0,1fr);flex:1;min-height:0}.panel:not(.open){display:none}.panel.open{height:100%;overflow-y:auto}.panel.open~.main{display:none}.main{height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch}}
 @media(max-width:600px){body{padding:6px 6px 52px;font-size:13px}.tabs{padding:7px 6px 0;gap:2px}.tabs button{padding:4px 11px;font-size:13px}.bar{gap:5px;padding:7px 8px}.bar button,.chips button,.three button,.two button,.acts button{min-height:34px}.chips button{padding:2px 10px}h1{font-size:14px;padding:7px 8px 8px 10px}.go{min-height:38px}.card{padding:8px;gap:11px}.stars button{font-size:26px}}
 </style>
 <div class="win">
