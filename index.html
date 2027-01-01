@@ -7503,6 +7503,8 @@ $('impf').onchange=async()=>{const f=$('impf').files[0];$('impf').value='';if(!f
 
 // ===== Supabase 동기화 (업무시간기록과 같은 프로젝트) =====
 const SB_URL='https://xdhaleilietmnhweqrcw.supabase.co', SB_KEY='sb_publishable_W_GdzafYMQ9mzN0O9OYzWg_agPjmlRZ', TABLE='shelf_items';
+// 인증 메일을 누른 뒤 돌아올 주소. 안 적으면 사이트 첫 주소로 가서 404가 됨
+const APP_URL='https://newiceboxcake.github.io/movie-book-log/',HASH0=location.hash;
 let sb=null,uid=null,uemail='';
 let friends=[],reqIn=[],reqOut=[],viewUid='',viewName='',frows=[];
 const cfg=()=>!!(SB_URL&&SB_KEY&&window.supabase);
@@ -7585,7 +7587,7 @@ function drawSync(){
     $('sbMsg').textContent='로그인 중...';try{const{data,error}=await c.auth.signInWithPassword({email:em,password:pw});if(error)throw error;uid=data.user.id;uemail=em;await ensureProfile();syncStatus();refresh();drawSync();toast('로그인했어요. 기록을 맞추는 중이에요.');try{await fullSync();toast('기록을 맞췄어요.')}catch{toast('로그인은 됐는데 기록을 맞추지 못했어요. 잠시 뒤 새로고침해 주세요.')}await loadFriends();subscribe()}catch(e){$('sbMsg').textContent='로그인하지 못했어요. 이메일과 비밀번호를 확인해 주세요.'}};
     $('sbUp').onclick=async()=>{const c=client(),em=$('sbEmail').value.trim(),pw=$('sbPw').value;if(!em||!pw){$('sbMsg').textContent='이메일과 비밀번호를 적어 주세요.';return}
       if(pw.length<6){$('sbMsg').textContent='비밀번호는 6자 이상으로 해 주세요.';return}
-      $('sbMsg').textContent='가입 중...';try{const{data,error}=await c.auth.signUp({email:em,password:pw});if(error)throw error;
+      $('sbMsg').textContent='가입 중...';try{const{data,error}=await c.auth.signUp({email:em,password:pw,options:{emailRedirectTo:APP_URL}});if(error)throw error;
         if(data.session){uid=data.user.id;uemail=em;await ensureProfile();syncStatus();refresh();drawSync();toast('가입하고 로그인했어요.');await fullSync();await loadFriends();subscribe()}
         else $('sbMsg').textContent='가입했어요. 받은 이메일에서 인증을 마친 뒤 로그인해 주세요.'}
       catch(x){$('sbMsg').textContent=/registered|already/i.test(x?.message||'')?'이미 가입된 이메일이에요. 로그인해 주세요.':'가입하지 못했어요. 이메일 형식을 확인해 주세요.'}};
@@ -7600,7 +7602,7 @@ const hot=window.claude?.hot;
 hot?.snapshot(()=>({S,F,v:Object.fromEntries(FIELDS.map(k=>[k,$(k).value])),q:$('q').value,sq:$('sq').value}));
 const start=d=>{if(d?.F){S={...S,...d.S};F={...F,...d.F};FIELDS.forEach(k=>$(k).value=d.v?.[k]??'');$('q').value=d.q||'';$('sq').value=d.sq||''}else if(S.tab!=='sum')F.st=S.tab;draw();drawForm()};
 hot?.ready?hot.ready(start):start(hot?.data);
-refresh();initSync();
+refresh();initSync().then(()=>{if(/error_code=/.test(HASH0)){history.replaceState(null,'',location.pathname);toast('인증 링크가 만료됐거나 이미 쓴 링크예요. 로그인해 보고, 안 되면 다시 가입해 주세요.')}else if(/type=signup/.test(HASH0)&&uid)toast('이메일 인증이 끝났어요. 바로 로그인했어요.')});
 }
 </script>
 </body>
