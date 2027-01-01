@@ -155,6 +155,8 @@ textarea{min-height:64px;resize:vertical}
 @media(max-width:600px){.mo{grid-template-columns:2.6em minmax(0,1fr) 7.5em;gap:6px}}
 @media(max-width:600px){.yr{gap:4px 14px;margin-bottom:8px}.yr p{font-size:12px;color:var(--sub)}.yr b{display:inline;font-size:12px;font-weight:600;line-height:1.3;color:inherit;margin-left:4px}.yr .nv{width:100%;margin-left:0;justify-content:flex-start;gap:6px}.yr .nv strong{font-size:13px}.yr .nv button{font-size:12px;min-height:26px;padding:1px 9px}.yr .nv{flex-wrap:wrap;row-gap:4px}.yr .nv .brk{display:block;flex-basis:100%;height:0;margin:0}.yr .nv #expImg{order:-1;margin-left:auto}}
 @media(min-width:601px){.yr .nv .brk{display:none}}
+
+.main h2.cal{border:0;border-image:none;padding:6px 0 0;background:linear-gradient(90deg,#70a0e8,#fff) no-repeat top/100% 1px}
 </style>
 <div class="cols">
 <section class="panel" id="panel"><h2 id="ft">새로 적기</h2>
@@ -7276,7 +7278,7 @@ function calendar(A){
   const cell=n=>{const k=pre+String(n).padStart(2,'0'),L=by[k]||[],c=L.length;
     return `<button data-d="${k}" class="${[c&&'has',k===T&&'td',c&&k===S.day&&'on'].filter(Boolean).join(' ')}" ${k>T&&!c?'disabled':''} aria-label="${m+1}월 ${n}일${c?', '+esc(L.map(v=>v.e.title+(v.ns.length?' '+dlab(kd(v.e),v.ns):'')).join(', ')):k>T?'':', 새로 적기'}"><b class="${cls(lead+n-1)}">${n}</b>${c?`<div class="tls n${Math.min(3,c)}">${L.slice(0,4).map((e,i)=>tile(e,c>4&&i===3?c-3:0)).join('')}</div>`:''}</button>`};
   const L=by[S.day]||[],now=new Date(),cur=y===now.getFullYear()&&m===now.getMonth();
-  return `<h2>달력</h2><div class="ch"><button data-mo="-1" aria-label="이전 달">◀</button><strong>${y}년 ${m+1}월</strong><button data-mo="1" aria-label="다음 달" ${cur||y>now.getFullYear()?'disabled':''}>▶</button><button class="now" data-mo="0" ${cur?'disabled':''}>이번 달</button></div>
+  return `<h2 class="cal">달력</h2><div class="ch"><button data-mo="-1" aria-label="이전 달">◀</button><strong>${y}년 ${m+1}월</strong><button data-mo="1" aria-label="다음 달" ${cur||y>now.getFullYear()?'disabled':''}>▶</button><button class="now" data-mo="0" ${cur?'disabled':''}>이번 달</button></div>
   <div class="cal">${[...'일월화수목금토'].map((d,i)=>`<span class="${cls(i)}">${d}</span>`).join('')}${'<i></i>'.repeat(lead)}${Array.from({length:last},(_,i)=>cell(i+1)).join('')}${'<i></i>'.repeat((7-(lead+last)%7)%7)}</div>`
   +(L.length?`<div class="dayl" id="dayl"><h2>${m+1}월 ${+S.day.slice(8)}일</h2><div class="grid">${L.map(v=>card(v.e,v.ns)).join('')}</div></div>`:`<p class="meta" style="margin-top:6px">표지를 누르면 그날 기록이 나오고, 빈 날을 누르면 그 날짜로 새로 적어요.</p>`);
 }
