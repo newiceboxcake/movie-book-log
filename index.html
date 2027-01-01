@@ -59,11 +59,10 @@ svg{flex:none}
   <span id="kinds" style="display:flex;gap:4px"></span>
   <input id="q" type="search" placeholder="제목, 감독, 저자 찾기" aria-label="찾기">
   <select id="sort" aria-label="정렬"><option value="new">최근 순</option><option value="rate">별점 순</option><option value="name">제목 순</option></select>
-  <div class="endbtns"><button id="add">새로 적기</button>
+  <div class="endbtns"><button id="sync" title="로그인하면 기기·친구와 기록이 이어져요">로그인</button><button id="add">새로 적기</button>
   <details class="menu" id="menu"><summary aria-label="더보기">⋯</summary><div class="mpop">
     <button id="settings" title="테마·글자 크기·달력 설정">설정</button>
     <button id="friends" title="친구 신청·친구 기록 보기">친구</button>
-    <button id="sync" title="로그인하면 기기끼리 기록이 맞춰져요">로그인</button>
     <button id="backup" title="기록을 파일로 저장">백업</button>
     <button id="imp" title="백업 파일 불러오기">불러오기</button>
   </div></details></div>
@@ -193,6 +192,8 @@ textarea{min-height:64px;resize:vertical}
 .frl .fb{display:flex;gap:5px;flex-wrap:wrap;flex:none}.frl .fb button{min-height:30px;padding:3px 10px}
 #roBar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:8px 12px;background:#fff7d6;border-bottom:1px solid #e3d9a0}#roBar b{color:var(--navy)}
 .ro .panel,.ro #add,.ro .acts,.ro .card .cmenu,.ro .card .pz{display:none!important}
+#bar #sync{max-width:10em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#bar #sync.on::before{content:"";display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:#3fae34;vertical-align:middle}
 .seg{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px}.seg button{flex:1 1 auto;min-width:72px}
 .seg button[aria-pressed=true]{background:linear-gradient(#5aa0e0,#2e73c8);border-color:var(--navy);color:#fff;box-shadow:inset 0 1px 0 #ffffff66}
 </style>
@@ -7501,7 +7502,7 @@ async function pullMerge(remote){const localA=await allLocal(),lm=Object.fromEnt
   if(changed)refresh()}
 async function fullSync(){const c=client();if(!c||!uid)return;const{data,error}=await c.from(TABLE).select('id,updated_at,payload').eq('owner',uid);if(error)throw error;await pullMerge(data||[])}
 function subscribe(){const c=client();if(!c)return;try{c.channel('shelf').on('postgres_changes',{event:'*',schema:'public',table:TABLE},async e=>{const r=e.new;if(!r||!r.payload)return;if(r.owner&&uid&&r.owner!==uid)return;const p={...r.payload,id:r.id,updatedAt:r.updated_at},cur=(await allLocal()).find(x=>x.id===r.id);if(!cur||String(cur.updatedAt||'')<String(p.updatedAt||'')){await putLocal(p);refresh()}}).subscribe()}catch(e){}}
-function syncStatus(){$('sync').textContent=uid?'로그아웃':'로그인'}
+function syncStatus(){const nm=(uemail||'').split('@')[0];$('sync').textContent=uid?(nm||'내 계정'):'로그인';$('sync').title=uid?`${uemail} · 눌러서 계정·로그아웃`:'로그인하면 기기·친구와 기록이 이어져요';$('sync').classList.toggle('on',!!uid)}
 $('syncX').onclick=()=>$('syncP').hidden=true;
 $('syncP').onclick=e=>{if(e.target===$('syncP'))$('syncP').hidden=true};
 // ===== 설정 창 =====
