@@ -192,6 +192,8 @@ textarea{min-height:64px;resize:vertical}
 .frl .fb{display:flex;gap:5px;flex-wrap:wrap;flex:none}.frl .fb button{min-height:30px;padding:3px 10px}
 #roBar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:8px 12px;background:#fff7d6;border-bottom:1px solid #e3d9a0}#roBar b{color:var(--navy)}
 .ro .panel,.ro #add,.ro .acts,.ro .card .cmenu,.ro .card .pz{display:none!important}
+.noauth .panel,.noauth #add,.noauth .st{display:none!important}
+@media(min-width:861px) and (min-height:560px){.noauth .cols{grid-template-columns:minmax(0,1fr)}}
 #bar #sync{max-width:10em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #bar #sync.on::before{content:"";display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:#3fae34;vertical-align:middle}
 .seg{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px}.seg button{flex:1 1 auto;min-width:72px}
@@ -7161,7 +7163,7 @@ const FSZ={s:.9,m:1,l:1.12,xl:1.28},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}
 const applyTheme=()=>document.documentElement.dataset.theme=theme,applyFs=()=>document.documentElement.style.zoom=FSZ[fontSz]||1;
 applyTheme();applyFs();
 
-const all=()=>viewUid?frows:(loaded&&!rows.length?SAMPLE:rows);
+const all=()=>viewUid?frows:(uid?(loaded&&!rows.length?SAMPLE:rows):[]);
 const stars=n=>'★'.repeat(n)+'☆'.repeat(5-n);
 const hue=t=>{let h=0;for(const c of t)h=(h*31+c.codePointAt(0))%997;return ['#8e2f3c,#4c1522','#1f5f8b,#0e2f52','#2f7050,#123a2b','#7a4a9a,#3b2058','#b5562a,#6b2811','#2b6f78,#0f3a44','#8a6a1f,#4b3609','#4a5568,#1f2733'][h%8]};
 const okId=c=>typeof c==='string'&&c.startsWith('data:')?c:'';
@@ -7193,6 +7195,8 @@ function draw(){
   $('kinds').innerHTML=[['','전체'],...Object.entries(KIND)].map(([k,t])=>btn('kind',k,t,S.kind===k)).join('');
   $('q').hidden=$('sort').hidden=sum;$('panel').classList.toggle('open',S.open);
   if(!loaded){$('out').innerHTML='';return}
+  document.querySelector('.win').classList.toggle('noauth',!uid&&!viewUid);
+  if(!uid&&!viewUid){$('note').hidden=true;$('out').innerHTML='<div class="empty"><b>로그인이 필요해요</b>오른쪽 위 ‘로그인’을 눌러 로그인하면 기록이 보여요. 친구 기록도 로그인한 뒤에 볼 수 있어요.</div>';return}
   if(col){$('note').hidden=rows.length>0;if(!rows.length)$('note').textContent='지금 보이는 건 예시예요. 첫 기록을 저장하면 예시는 사라져요.'}
   if(sum)return drawSum(A);
   const q=$('q').value.trim().toLowerCase(),so=$('sort').value;
@@ -7568,18 +7572,18 @@ function drawSync(){
    ?`<p><b>${esc(uemail)}</b> 으로 로그인되어 있어요.<br>이 계정으로 연 다른 기기와 기록이 같아져요.</p><div class="row"><button type="button" id="syncNow">지금 맞추기</button><button type="button" id="syncOut">로그아웃</button></div><p class="msg" id="sbMsg"></p>`
    :`<label>이메일<input id="sbEmail" type="email" autocomplete="username"></label><label>비밀번호<input id="sbPw" type="password" autocomplete="current-password"></label><div class="row"><button type="button" id="sbIn">로그인</button><button type="button" id="sbUp">가입</button></div><p>이미 쓰던 계정이면 로그인, 처음이면 가입하세요. 같은 계정으로 로그인하면 회사·집·휴대폰 기록이 같아져요. 친구와 기록을 보려면 각자 가입한 뒤 친구 메뉴에서 신청하세요. 비밀번호는 이 기기에만 저장돼요.</p><p class="msg" id="sbMsg"></p>`;
   if(uid){$('syncNow').onclick=async()=>{$('sbMsg').textContent='맞추는 중...';try{await fullSync();$('sbMsg').textContent='';toast('동기화했어요.')}catch(e){$('sbMsg').textContent='지금은 맞추지 못했어요.'}};
-    $('syncOut').onclick=async()=>{try{await client().auth.signOut()}catch(e){}uid='';uemail='';friends=[];reqIn=[];reqOut=[];if(viewUid)exitFriend();syncStatus();drawSync();toast('로그아웃했어요. 기록은 이 기기에 그대로 남아 있어요.')};}
+    $('syncOut').onclick=async()=>{try{await client().auth.signOut()}catch(e){}uid='';uemail='';friends=[];reqIn=[];reqOut=[];if(viewUid)exitFriend();S.open=false;syncStatus();drawSync();draw();toast('로그아웃했어요. 기록은 이 기기에 그대로 남아 있어요.')};}
   else{$('sbIn').onclick=async()=>{const c=client(),em=$('sbEmail').value.trim(),pw=$('sbPw').value;if(!em||!pw){$('sbMsg').textContent='이메일과 비밀번호를 적어 주세요.';return}
-    $('sbMsg').textContent='로그인 중...';try{const{data,error}=await c.auth.signInWithPassword({email:em,password:pw});if(error)throw error;uid=data.user.id;uemail=em;await ensureProfile();syncStatus();drawSync();toast('로그인했어요. 기록을 맞추는 중이에요.');await fullSync();await loadFriends();subscribe();toast('동기화를 켰어요.')}catch(e){$('sbMsg').textContent='로그인하지 못했어요. 이메일과 비밀번호를 확인해 주세요.'}};
+    $('sbMsg').textContent='로그인 중...';try{const{data,error}=await c.auth.signInWithPassword({email:em,password:pw});if(error)throw error;uid=data.user.id;uemail=em;await ensureProfile();syncStatus();draw();drawSync();toast('로그인했어요. 기록을 맞추는 중이에요.');await fullSync();await loadFriends();subscribe();toast('동기화를 켰어요.')}catch(e){$('sbMsg').textContent='로그인하지 못했어요. 이메일과 비밀번호를 확인해 주세요.'}};
     $('sbUp').onclick=async()=>{const c=client(),em=$('sbEmail').value.trim(),pw=$('sbPw').value;if(!em||!pw){$('sbMsg').textContent='이메일과 비밀번호를 적어 주세요.';return}
       if(pw.length<6){$('sbMsg').textContent='비밀번호는 6자 이상으로 해 주세요.';return}
       $('sbMsg').textContent='가입 중...';try{const{data,error}=await c.auth.signUp({email:em,password:pw});if(error)throw error;
-        if(data.session){uid=data.user.id;uemail=em;await ensureProfile();syncStatus();drawSync();toast('가입하고 로그인했어요.');await fullSync();await loadFriends();subscribe()}
+        if(data.session){uid=data.user.id;uemail=em;await ensureProfile();syncStatus();draw();drawSync();toast('가입하고 로그인했어요.');await fullSync();await loadFriends();subscribe()}
         else $('sbMsg').textContent='가입했어요. 받은 이메일에서 인증을 마친 뒤 로그인해 주세요.'}
       catch(x){$('sbMsg').textContent=/registered|already/i.test(x?.message||'')?'이미 가입된 이메일이에요. 로그인해 주세요.':'가입하지 못했어요. 이메일 형식을 확인해 주세요.'}};
   }
 }
-async function initSync(){const c=client();if(!c)return;try{const{data}=await c.auth.getSession();if(data&&data.session){uid=data.session.user.id;uemail=data.session.user.email||'';syncStatus();await ensureProfile();await fullSync().catch(()=>{});await loadFriends();subscribe()}}catch(e){}}
+async function initSync(){const c=client();if(!c)return;try{const{data}=await c.auth.getSession();if(data&&data.session){uid=data.session.user.id;uemail=data.session.user.email||'';syncStatus();draw();await ensureProfile();await fullSync().catch(()=>{});await loadFriends();subscribe()}}catch(e){}}
 
 const menuEl=document.getElementById('menu');
 if(menuEl){menuEl.querySelector('.mpop').addEventListener('click',()=>{menuEl.open=false});document.addEventListener('click',e=>{if(menuEl.open&&!menuEl.contains(e.target))menuEl.open=false})}
