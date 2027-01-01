@@ -10,7 +10,7 @@
 :root{--sub:#5a6b80;--blue:#1657b8;--face:#eaf1fb;--line:#bcd0e8;--navy:#14467f}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html,body{height:100%}
-body{color-scheme:light;margin:0;padding:12px 16px 48px;background:linear-gradient(#5b86b8,#9fc0e4 55%,#cfe2f3) fixed;color:#1a2a3a;font:14px/1.55 "Segoe UI","맑은 고딕","Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all;overflow-wrap:anywhere;overflow-x:clip}
+body{color-scheme:light;margin:0;padding:12px 16px 48px;background:linear-gradient(#5b86b8,#9fc0e4 55%,#cfe2f3) fixed #5b86b8;color:#1a2a3a;font:14px/1.55 "Segoe UI","맑은 고딕","Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all;overflow-wrap:anywhere;overflow-x:clip}
 h1,h2,h3,p{margin:0}
 button,input,textarea,select{font:inherit;color:#1a2a3a}
 button{min-height:28px;padding:3px 13px;border:1px solid #8aa7c7;border-radius:4px;background:linear-gradient(#fdfefe,#eaf1f8 48%,#dce7f3 50%,#e7f0fa);box-shadow:inset 0 1px 0 #fff;cursor:pointer}
@@ -49,8 +49,8 @@ svg{flex:none}
 .mpop button{width:100%}
 .cols{display:grid;grid-template-columns:330px minmax(0,1fr)}
 @media(min-width:861px) and (min-height:560px){body{overflow:hidden}.win{height:100%;display:flex;flex-direction:column}.cols{flex:1;min-height:0}.panel,.main{overflow-y:auto}}
-@media(max-width:860px){html,body{height:100%;height:100dvh}body{overflow:hidden}.win{height:100%;display:flex;flex-direction:column}.cols{grid-template-columns:minmax(0,1fr);flex:1;min-height:0}.panel:not(.open){display:none}.panel.open{height:100%;overflow-y:auto;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 60px)}.panel.open~.main{display:none}.main{height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch}.end{position:static;margin:4px -12px 0}body{padding-bottom:0}}
-@media(max-width:600px){body{padding:6px 6px 0;font-size:13px}.tabs{padding:5px 6px 0;gap:3px}.tabs button{padding:3px 10px;font-size:12px;line-height:1.35}.tabs [aria-pressed=true]{padding-bottom:4px}.bar{gap:4px;padding:5px 8px}.bar button,.chips button,.three button,.two button,.acts button{min-height:32px}.chips button{padding:2px 10px}.bar input,.bar select{min-height:32px}h1{font-size:14px;padding:6px 8px 7px 10px}.go{min-height:36px}.card{padding:8px;gap:11px}.stars button{font-size:24px}.main{padding:10px 12px calc(env(safe-area-inset-bottom,0px) + 60px)}.main h2{font-size:14px;padding-bottom:4px}.yr{gap:5px 16px;margin-bottom:9px}.yr p{font-size:12px}.yr b{font-size:21px;line-height:1.1}.yr .nv button{min-height:30px;padding:2px 11px}.ch{margin:6px 0}.ch strong{font-size:16px}}
+@media(max-width:860px){html,body{height:auto}.win{min-height:calc(100vh - 6px);min-height:calc(100lvh - 6px);display:flex;flex-direction:column;border-bottom:0}.cols{grid-template-columns:minmax(0,1fr);flex:1}.panel:not(.open){display:none}.panel.open~.main{display:none}.tabs{position:sticky;top:0;z-index:16}.panel,.dayl,.ch{scroll-margin-top:52px}}
+@media(max-width:600px){body{padding:6px 6px 0;font-size:13px}.tabs{padding:5px 6px 0;gap:3px}.tabs button{padding:3px 10px;font-size:12px;line-height:1.35}.tabs [aria-pressed=true]{padding-bottom:4px}.bar{gap:4px;padding:5px 8px}.bar button,.chips button,.three button,.two button,.acts button{min-height:32px}.chips button{padding:2px 10px}.bar input,.bar select{min-height:32px}h1{font-size:14px;padding:6px 8px 7px 10px}.go{min-height:36px}.card{padding:8px;gap:11px}.stars button{font-size:24px}.main{padding:10px 12px 18px}.main h2{font-size:14px;padding-bottom:4px}.yr{gap:5px 16px;margin-bottom:9px}.yr p{font-size:12px}.yr b{font-size:21px;line-height:1.1}.yr .nv button{min-height:30px;padding:2px 11px}.ch{margin:6px 0}.ch strong{font-size:16px}}
 </style>
 <div class="win">
 <h1><svg width="20" height="18" viewBox="0 0 20 18" aria-hidden="true"><path d="M2 3h7l1 1 1-1h7v12h-7l-1 1-1-1H2z" fill="#fff" stroke="#f0a020" stroke-width="1.6"/><path d="M8 6.5v5l4.5-2.5z" fill="#123c9c"/></svg>영화·책 기록<span class="ctl" aria-hidden="true"><i><svg width="12" height="12" fill="none" stroke="#fff" stroke-width="2"><path d="M1 10h6"/></svg></i><i><svg width="12" height="12" fill="none" stroke="#fff" stroke-width="2"><path d="M1.5 2.5h9v8h-9zM1 3.5h10"/></svg></i><i><svg width="12" height="12" fill="none" stroke="#fff" stroke-width="2"><path d="M2 2l8 8M10 2l-8 8"/></svg></i></span></h1>
@@ -193,7 +193,7 @@ textarea{min-height:64px;resize:vertical}
 #roBar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:8px 12px;background:#fff7d6;border-bottom:1px solid #e3d9a0}#roBar b{color:var(--navy)}
 .ro .panel,.ro #add,.ro .acts,.ro .card .cmenu,.ro .card .pz{display:none!important}
 .noauth .panel,.noauth #add,.noauth .st{display:none!important}
-@media(max-width:860px){.task{display:none!important}.toast{bottom:14px}.main{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 62px)!important}.panel.open{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 62px)!important}.end{position:static!important;margin:6px -12px 0!important}}
+@media(max-width:860px){body{padding-top:6px;padding-bottom:0}.task{display:none!important}.toast{bottom:calc(env(safe-area-inset-bottom,0px) + 14px)}.main,.panel.open{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 90px)}.end{position:static;margin:6px -12px 0}}
 @media(min-width:861px) and (min-height:560px){.noauth .cols{grid-template-columns:minmax(0,1fr)}}
 #bar #sync{max-width:10em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #bar #sync.on::before{content:"";display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:#3fae34;vertical-align:middle}
@@ -203,7 +203,7 @@ textarea{min-height:64px;resize:vertical}
 <style id="themes">
 /* ===== 테마 (XP / 클래식 / 에어로2007=기본 / 윈도우11) ===== */
 :root[data-theme=xp]{--blue:#0a53c9;--navy:#0a3a86;--sub:#45506a;--face:#ece9d8;--line:#9db0c8}
-:root[data-theme=xp] body{background:linear-gradient(#6a8fe0,#446bc6 60%,#3257b0) fixed}
+:root[data-theme=xp] body{background:linear-gradient(#6a8fe0,#446bc6 60%,#3257b0) fixed #6a8fe0}
 :root[data-theme=xp] .win{background:#ece9d8;border:1px solid #003bb5;border-radius:8px 8px 0 0}
 :root[data-theme=xp] h1,:root[data-theme=xp] .owin h1{background:linear-gradient(#2a74e4,#1d60d6 12%,#1756c8 45%,#1048b4);color:#fff;text-shadow:0 1px 1px #00000088;border-bottom:1px solid #0a3a86}
 :root[data-theme=xp] .ctl i{border-color:#0a3a86;background:linear-gradient(#5b9be8,#245fc2)}
@@ -233,7 +233,7 @@ textarea{min-height:64px;resize:vertical}
 :root[data-theme=classic] .task p,:root[data-theme=classic] .task time{background:none;border:0;color:#000}
 
 :root[data-theme=win11]{--blue:#0067c0;--navy:#003e92;--sub:#5b6b80;--line:#e3e6ea}
-:root[data-theme=win11] body{background:linear-gradient(#e9f0fa,#dbe7f5) fixed}
+:root[data-theme=win11] body{background:linear-gradient(#e9f0fa,#dbe7f5) fixed #e9f0fa}
 :root[data-theme=win11] .win{background:#fbfcfe;border:1px solid #e3e6ea;border-radius:10px 10px 0 0;box-shadow:0 20px 50px #00000022}
 :root[data-theme=win11] h1,:root[data-theme=win11] .owin h1{background:#fbfcfe;color:#1b1b1b;text-shadow:none;border-bottom:1px solid #eceef2;box-shadow:none}
 :root[data-theme=win11] .ctl i{border:0;background:none;box-shadow:none}:root[data-theme=win11] .ctl i svg{stroke:#444}
@@ -7405,6 +7405,7 @@ function drawForm(){
   $('save').disabled=!col||!loaded;
 }
 function fill(e,st,focus){ // e 없으면 새 기록
+  if(focus&&!S.open)backY=scrollY;
   F={kind:e?kd(e):S.kind||F.kind,st:st||(S.tab==='sum'?'wish':S.tab),rate:num(e?.rate),id:e&&!e.sample?e.id:null,cover:okId(e?.cover),img:'',log:e?lgs(e).map(x=>({d:x.d,n:num(x.n)})):[]};
   FIELDS.forEach(k=>$(k).value=e?.[k]||'');$('sq').value=$('ld').value=$('ln').value='';$('err').hidden=true;
   if(focus){S.open=true;$('panel').classList.add('open')}
@@ -7414,13 +7415,14 @@ function fill(e,st,focus){ // e 없으면 새 기록
 function toast(t,u){clearTimeout(tm);undo=u||null;$('tt').textContent=t;$('undo').hidden=!u;$('toast').hidden=false;tm=setTimeout(()=>$('toast').hidden=true,u?8000:4000)}
 const fail=e=>toast(e?.code==='quota_exceeded'?'저장 공간이 가득 찼어요.':'저장하지 못했어요. 잠시 뒤에 다시 해 주세요.');
 const body=e=>{const {id,sample,...o}=e;return o};
-function go(t){S.tab=t;hit='';try{localStorage.setItem('shelf-tab',t)}catch{}draw()}
+const top0=()=>{if(matchMedia('(max-width:860px)').matches)scrollTo(0,0)};let backY=0;
+function go(t){S.tab=t;hit='';try{localStorage.setItem('shelf-tab',t)}catch{}draw();top0()}
 
 $('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;go(b.dataset.tab);if(!F.id&&!$('title').value&&S.tab!=='sum'){F.st=S.tab;drawForm()}};
 $('kinds').onclick=e=>{const b=e.target.closest('[data-kind]');if(!b)return;S.kind=b.dataset.kind;draw();if(S.kind&&!F.id&&!$('title').value){F.kind=S.kind;drawForm()}};
 $('q').oninput=$('sort').onchange=draw;
-$('add').onclick=$('st').onclick=()=>{if(viewUid)return;fill(null,null,true);$('panel').scrollTop=0};
-$('cancel').onclick=()=>{S.open=false;fill();draw()};
+$('add').onclick=$('st').onclick=()=>{if(viewUid)return;fill(null,null,true);$('panel').scrollTop=0;top0()};
+$('cancel').onclick=()=>{S.open=false;fill();draw();if(matchMedia('(max-width:860px)').matches)scrollTo(0,backY)};
 $('f').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(b.id==='la'){showErr(addLog());return drawForm()}
   if(d.ld){const gone=F.log.filter(x=>x.d===d.ld).map(x=>x.n);F.log=F.log.filter(x=>x.d!==d.ld);if(gone.includes(num($('page').value)))$('page').value=Math.max(0,...F.log.map(x=>x.n))||'';return drawForm()}
@@ -7478,20 +7480,23 @@ function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.on
 function allLocal(){return idb().then(db=>new Promise((res,rej)=>{const r=db.transaction('items').objectStore('items').getAll();r.onsuccess=()=>res(r.result||[]);r.onerror=()=>rej(r.error)}))}
 function putLocal(o){return idb().then(db=>new Promise((res,rej)=>{const t=db.transaction('items','readwrite');t.objectStore('items').put(o);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)}))}
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8),nowISO=()=>new Date().toISOString();
-async function refresh(){try{rows=(await allLocal()).filter(x=>!x._del)}catch(e){rows=[]}loaded=true;draw();$('save').disabled=busy}
+// 한 기기에서 계정을 바꿔도 섞이지 않게 기록마다 주인(owner)을 적어 둠
+const mine=x=>!!uid&&(!x.owner||x.owner===uid);
+async function adopt(){for(const x of await allLocal())if(!x.owner)await putLocal({...x,owner:uid})}
+async function refresh(){try{rows=(await allLocal()).filter(x=>!x._del&&mine(x))}catch(e){rows=[]}loaded=true;draw();$('save').disabled=busy}
 // 기존 코드가 쓰던 col 모양 그대로. 로컬에 저장하고 동기화로 밀어 올림
 const col={doc(id){id=id||rid();return{
-  async set(o){const rec={...o,id,updatedAt:nowISO()};delete rec._del;delete rec.sample;await putLocal(rec);refresh();push(rec)},
-  async delete(){const rec={id,_del:true,updatedAt:nowISO()};await putLocal(rec);refresh();push(rec)}
+  async set(o){const rec={...o,id,owner:uid,updatedAt:nowISO()};delete rec._del;delete rec.sample;await putLocal(rec);refresh();push(rec)},
+  async delete(){const rec={id,_del:true,owner:uid,updatedAt:nowISO()};await putLocal(rec);refresh();push(rec)}
 }}};
 
 // ===== 백업 / 불러오기 =====
 function download(name,text){const b=new Blob([text],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)}
-$('backup').onclick=async()=>{const a=(await allLocal()).filter(x=>!x._del);download(`영화책기록_백업_${day()}.json`,JSON.stringify({app:'shelf',version:1,exportedAt:day(),items:a}));toast(`${a.length}개를 백업 파일로 내려받았어요.`)};
-$('imp').onclick=()=>$('impf').click();
+$('backup').onclick=async()=>{if(!uid)return toast('로그인한 뒤에 백업할 수 있어요.');const a=(await allLocal()).filter(x=>!x._del&&mine(x));download(`영화책기록_백업_${day()}.json`,JSON.stringify({app:'shelf',version:1,exportedAt:day(),items:a}));toast(`${a.length}개를 백업 파일로 내려받았어요.`)};
+$('imp').onclick=()=>uid?$('impf').click():toast('로그인한 뒤에 불러올 수 있어요.');
 $('impf').onchange=async()=>{const f=$('impf').files[0];$('impf').value='';if(!f)return;
   try{const data=JSON.parse(await f.text()),items=Array.isArray(data)?data:data&&data.items;if(!Array.isArray(items))throw 0;
-    let n=0;for(const it of items){if(!it||!it.title)continue;const rec={...it,id:it.id||rid(),updatedAt:it.updatedAt||nowISO()};delete rec.sample;await putLocal(rec);push(rec);n++}
+    let n=0;for(const it of items){if(!it||!it.title)continue;const rec={...it,id:it.id||rid(),owner:uid,updatedAt:it.updatedAt||nowISO()};delete rec.sample;await putLocal(rec);push(rec);n++}
     refresh();toast(`${n}개를 불러왔어요.`)}catch(e){toast('이 파일은 불러올 수 없어요. 백업 파일(JSON)이 맞는지 확인해 주세요.')}};
 
 // ===== Supabase 동기화 (업무시간기록과 같은 프로젝트) =====
@@ -7501,12 +7506,12 @@ let friends=[],reqIn=[],reqOut=[],viewUid='',viewName='',frows=[];
 const cfg=()=>!!(SB_URL&&SB_KEY&&window.supabase);
 function client(){if(!cfg())return null;if(!sb)sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true}});return sb}
 async function push(rec){const c=client();if(!c||!uid)return;try{await c.from(TABLE).upsert({id:rec.id,owner:uid,updated_at:rec.updatedAt,payload:rec})}catch(e){}}
-async function pullMerge(remote){const localA=await allLocal(),lm=Object.fromEntries(localA.map(r=>[r.id,r]));let changed=false;
-  for(const r of remote){const p={...r.payload,id:r.id,updatedAt:r.updated_at},cur=lm[r.id];if(!cur||String(cur.updatedAt||'')<String(p.updatedAt||'')){await putLocal(p);changed=true}}
+async function pullMerge(remote){const localA=(await allLocal()).filter(mine),lm=Object.fromEntries(localA.map(r=>[r.id,r]));let changed=false;
+  for(const r of remote){const p={...r.payload,id:r.id,owner:uid,updatedAt:r.updated_at},cur=lm[r.id];if(!cur||String(cur.updatedAt||'')<String(p.updatedAt||'')){await putLocal(p);changed=true}}
   const rm=Object.fromEntries(remote.map(r=>[r.id,r]));for(const l of localA){const r=rm[l.id];if(!r||String(r.updated_at||'')<String(l.updatedAt||''))push(l)}
   if(changed)refresh()}
-async function fullSync(){const c=client();if(!c||!uid)return;const{data,error}=await c.from(TABLE).select('id,updated_at,payload').eq('owner',uid);if(error)throw error;await pullMerge(data||[])}
-function subscribe(){const c=client();if(!c)return;try{c.channel('shelf').on('postgres_changes',{event:'*',schema:'public',table:TABLE},async e=>{const r=e.new;if(!r||!r.payload)return;if(r.owner&&uid&&r.owner!==uid)return;const p={...r.payload,id:r.id,updatedAt:r.updated_at},cur=(await allLocal()).find(x=>x.id===r.id);if(!cur||String(cur.updatedAt||'')<String(p.updatedAt||'')){await putLocal(p);refresh()}}).subscribe()}catch(e){}}
+async function fullSync(){const c=client();if(!c||!uid)return;await adopt();const{data,error}=await c.from(TABLE).select('id,updated_at,payload').eq('owner',uid);if(error)throw error;await pullMerge(data||[])}
+function subscribe(){const c=client();if(!c)return;try{c.channel('shelf').on('postgres_changes',{event:'*',schema:'public',table:TABLE},async e=>{const r=e.new;if(!r||!r.payload)return;if(!uid||r.owner!==uid)return;const p={...r.payload,id:r.id,owner:uid,updatedAt:r.updated_at},cur=(await allLocal()).find(x=>x.id===r.id);if(!cur||String(cur.updatedAt||'')<String(p.updatedAt||'')){await putLocal(p);refresh()}}).subscribe()}catch(e){}}
 function syncStatus(){const nm=(uemail||'').split('@')[0];$('sync').textContent=uid?(nm||'내 계정'):'로그인';$('sync').title=uid?`${uemail} · 눌러서 계정·로그아웃`:'로그인하면 기기·친구와 기록이 이어져요';$('sync').classList.toggle('on',!!uid)}
 $('syncX').onclick=()=>$('syncP').hidden=true;
 $('syncP').onclick=e=>{if(e.target===$('syncP'))$('syncP').hidden=true};
@@ -7573,18 +7578,18 @@ function drawSync(){
    ?`<p><b>${esc(uemail)}</b> 으로 로그인되어 있어요.<br>이 계정으로 연 다른 기기와 기록이 같아져요.</p><div class="row"><button type="button" id="syncNow">지금 맞추기</button><button type="button" id="syncOut">로그아웃</button></div><p class="msg" id="sbMsg"></p>`
    :`<label>이메일<input id="sbEmail" type="email" autocomplete="username"></label><label>비밀번호<input id="sbPw" type="password" autocomplete="current-password"></label><div class="row"><button type="button" id="sbIn">로그인</button><button type="button" id="sbUp">가입</button></div><p>이미 쓰던 계정이면 로그인, 처음이면 가입하세요. 같은 계정으로 로그인하면 회사·집·휴대폰 기록이 같아져요. 친구와 기록을 보려면 각자 가입한 뒤 친구 메뉴에서 신청하세요. 비밀번호는 이 기기에만 저장돼요.</p><p class="msg" id="sbMsg"></p>`;
   if(uid){$('syncNow').onclick=async()=>{$('sbMsg').textContent='맞추는 중...';try{await fullSync();$('sbMsg').textContent='';toast('동기화했어요.')}catch(e){$('sbMsg').textContent='지금은 맞추지 못했어요.'}};
-    $('syncOut').onclick=async()=>{try{await client().auth.signOut()}catch(e){}uid='';uemail='';friends=[];reqIn=[];reqOut=[];if(viewUid)exitFriend();S.open=false;syncStatus();drawSync();draw();toast('로그아웃했어요. 기록은 이 기기에 그대로 남아 있어요.')};}
+    $('syncOut').onclick=async()=>{try{await client().auth.signOut()}catch(e){}uid='';uemail='';rows=[];friends=[];reqIn=[];reqOut=[];if(viewUid)exitFriend();S.open=false;syncStatus();drawSync();draw();toast('로그아웃했어요. 기록은 이 기기에 그대로 남아 있어요.')};}
   else{$('sbIn').onclick=async()=>{const c=client(),em=$('sbEmail').value.trim(),pw=$('sbPw').value;if(!em||!pw){$('sbMsg').textContent='이메일과 비밀번호를 적어 주세요.';return}
-    $('sbMsg').textContent='로그인 중...';try{const{data,error}=await c.auth.signInWithPassword({email:em,password:pw});if(error)throw error;uid=data.user.id;uemail=em;await ensureProfile();syncStatus();draw();drawSync();toast('로그인했어요. 기록을 맞추는 중이에요.');await fullSync();await loadFriends();subscribe();toast('동기화를 켰어요.')}catch(e){$('sbMsg').textContent='로그인하지 못했어요. 이메일과 비밀번호를 확인해 주세요.'}};
+    $('sbMsg').textContent='로그인 중...';try{const{data,error}=await c.auth.signInWithPassword({email:em,password:pw});if(error)throw error;uid=data.user.id;uemail=em;await ensureProfile();syncStatus();refresh();drawSync();toast('로그인했어요. 기록을 맞추는 중이에요.');try{await fullSync();toast('기록을 맞췄어요.')}catch{toast('로그인은 됐는데 기록을 맞추지 못했어요. 잠시 뒤 새로고침해 주세요.')}await loadFriends();subscribe()}catch(e){$('sbMsg').textContent='로그인하지 못했어요. 이메일과 비밀번호를 확인해 주세요.'}};
     $('sbUp').onclick=async()=>{const c=client(),em=$('sbEmail').value.trim(),pw=$('sbPw').value;if(!em||!pw){$('sbMsg').textContent='이메일과 비밀번호를 적어 주세요.';return}
       if(pw.length<6){$('sbMsg').textContent='비밀번호는 6자 이상으로 해 주세요.';return}
       $('sbMsg').textContent='가입 중...';try{const{data,error}=await c.auth.signUp({email:em,password:pw});if(error)throw error;
-        if(data.session){uid=data.user.id;uemail=em;await ensureProfile();syncStatus();draw();drawSync();toast('가입하고 로그인했어요.');await fullSync();await loadFriends();subscribe()}
+        if(data.session){uid=data.user.id;uemail=em;await ensureProfile();syncStatus();refresh();drawSync();toast('가입하고 로그인했어요.');await fullSync();await loadFriends();subscribe()}
         else $('sbMsg').textContent='가입했어요. 받은 이메일에서 인증을 마친 뒤 로그인해 주세요.'}
       catch(x){$('sbMsg').textContent=/registered|already/i.test(x?.message||'')?'이미 가입된 이메일이에요. 로그인해 주세요.':'가입하지 못했어요. 이메일 형식을 확인해 주세요.'}};
   }
 }
-async function initSync(){const c=client();if(!c)return;try{const{data}=await c.auth.getSession();if(data&&data.session){uid=data.session.user.id;uemail=data.session.user.email||'';syncStatus();draw();await ensureProfile();await fullSync().catch(()=>{});await loadFriends();subscribe()}}catch(e){}}
+async function initSync(){const c=client();if(!c)return;try{const{data}=await c.auth.getSession();if(data&&data.session){uid=data.session.user.id;uemail=data.session.user.email||'';syncStatus();refresh();await ensureProfile();await fullSync().catch(()=>{});await loadFriends();subscribe()}}catch(e){}}
 
 const menuEl=document.getElementById('menu');
 if(menuEl){menuEl.querySelector('.mpop').addEventListener('click',()=>{menuEl.open=false});document.addEventListener('click',e=>{if(menuEl.open&&!menuEl.contains(e.target))menuEl.open=false})}
