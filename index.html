@@ -63,7 +63,7 @@ svg{flex:none}
   <details class="menu" id="menu"><summary aria-label="더보기">⋯</summary><div class="mpop">
     <button id="settings" title="테마·글자 크기·달력 설정">설정</button>
     <button id="friends" title="친구 신청·친구 기록 보기">친구</button>
-    <button id="sync" title="기기끼리 기록 맞추기">동기화</button>
+    <button id="sync" title="로그인하면 기기끼리 기록이 맞춰져요">로그인</button>
     <button id="backup" title="기록을 파일로 저장">백업</button>
     <button id="imp" title="백업 파일 불러오기">불러오기</button>
   </div></details></div>
@@ -7501,7 +7501,7 @@ async function pullMerge(remote){const localA=await allLocal(),lm=Object.fromEnt
   if(changed)refresh()}
 async function fullSync(){const c=client();if(!c||!uid)return;const{data,error}=await c.from(TABLE).select('id,updated_at,payload').eq('owner',uid);if(error)throw error;await pullMerge(data||[])}
 function subscribe(){const c=client();if(!c)return;try{c.channel('shelf').on('postgres_changes',{event:'*',schema:'public',table:TABLE},async e=>{const r=e.new;if(!r||!r.payload)return;if(r.owner&&uid&&r.owner!==uid)return;const p={...r.payload,id:r.id,updatedAt:r.updated_at},cur=(await allLocal()).find(x=>x.id===r.id);if(!cur||String(cur.updatedAt||'')<String(p.updatedAt||'')){await putLocal(p);refresh()}}).subscribe()}catch(e){}}
-function syncStatus(){$('sync').textContent=uid?'동기화 중':'동기화'}
+function syncStatus(){$('sync').textContent=uid?'로그아웃':'로그인'}
 $('syncX').onclick=()=>$('syncP').hidden=true;
 $('syncP').onclick=e=>{if(e.target===$('syncP'))$('syncP').hidden=true};
 // ===== 설정 창 =====
