@@ -61,6 +61,7 @@ svg{flex:none}
   <select id="sort" aria-label="정렬"><option value="new">최근 순</option><option value="rate">별점 순</option><option value="name">제목 순</option></select>
   <div class="endbtns"><button id="add">새로 적기</button>
   <details class="menu" id="menu"><summary aria-label="더보기">⋯</summary><div class="mpop">
+    <button id="settings" title="테마·글자 크기·달력 설정">설정</button>
     <button id="sync" title="기기끼리 기록 맞추기">동기화</button>
     <button id="backup" title="기록을 파일로 저장">백업</button>
     <button id="imp" title="백업 파일 불러오기">불러오기</button>
@@ -153,7 +154,7 @@ textarea{min-height:64px;resize:vertical}
   <div><span class="lb">표지</span><div class="cvf"><div class="cw"><div id="cvp"></div><div class="pz" contenteditable="true" inputmode="none" role="textbox" spellcheck="false" aria-label="표지 이미지 붙여넣는 곳"></div></div><div><input id="sq" type="search" maxlength="80" enterkeyhint="search" aria-label="표지 검색어"><a id="find" target="_blank" rel="noopener"></a><button type="button" id="pickImg">사진 고르기</button><button type="button" id="noImg">표지 빼기</button><input type="file" id="file" accept="image/*" hidden><p id="cvh">이미지를 복사한 뒤 여기서 Ctrl+V</p></div></div></div>
   <div class="three" id="fSt"></div>
   <div data-s="done"><label for="date" id="dL">본 날 (비우면 오늘)</label><div class="dt"><input id="date" type="date"><button type="button" data-ago="0">오늘</button><button type="button" data-ago="1">어제</button></div></div>
-  <div id="logW"><span class="lb">본 날과 회차 (날짜를 비우면 오늘)</span><div class="dt lg"><input id="ld" type="date" aria-label="회차를 본 날"><input id="ln" inputmode="text" maxlength="9" placeholder="3 또는 3-5" aria-label="본 회차"><button type="button" id="la">추가</button></div><div class="chips" id="logL"></div></div>
+  <div id="logW"><span class="lb" id="logwL">본 날과 회차 (날짜를 비우면 오늘)</span><div class="dt lg"><input id="ld" type="date" aria-label="회차를 본 날"><input id="ln" inputmode="text" maxlength="9" placeholder="3 또는 3-5" aria-label="본 회차"><button type="button" id="la">추가</button></div><div class="chips" id="logL"></div></div>
   <details class="tip" id="tip"><summary id="tipB"></summary><p><span id="tipT"></span> 페이지의 글을 복사해 제목 칸에 붙여넣으면 칸마다 알아서 들어가요. 컴퓨터는 Ctrl+A, Ctrl+C로 전체 복사</p></details>
   <div><label for="title">제목</label><input id="title" maxlength="120" placeholder="복사한 내용을 여기에 붙여넣기"></div>
   <div><label for="by" id="byL">감독</label><input id="by" maxlength="80"></div>
@@ -183,9 +184,63 @@ textarea{min-height:64px;resize:vertical}
 #syncBody{padding:14px}#syncBody label{display:block;margin-bottom:9px;color:var(--navy)}#syncBody input{display:block;width:100%;margin-top:3px}
 #syncBody .row{display:flex;gap:6px;margin-top:6px}#syncBody .row button{flex:1}
 #syncBody p{margin-top:8px;font-size:13px;color:#3a5675}#syncBody .msg{color:#c00000;min-height:1.2em}
+#setBody{padding:14px}#setBody label{display:block;margin:2px 0 4px;color:var(--navy);font-weight:600}#setBody p{margin-top:6px;font-size:13px;color:#3a5675}
+.seg{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px}.seg button{flex:1 1 auto;min-width:72px}
+.seg button[aria-pressed=true]{background:linear-gradient(#5aa0e0,#2e73c8);border-color:var(--navy);color:#fff;box-shadow:inset 0 1px 0 #ffffff66}
+</style>
+<style id="themes">
+/* ===== 테마 (XP / 클래식 / 에어로2007=기본 / 윈도우11) ===== */
+:root[data-theme=xp]{--blue:#0a53c9;--navy:#0a3a86;--sub:#45506a;--face:#ece9d8;--line:#9db0c8}
+:root[data-theme=xp] body{background:linear-gradient(#6a8fe0,#446bc6 60%,#3257b0) fixed}
+:root[data-theme=xp] .win{background:#ece9d8;border:1px solid #003bb5;border-radius:8px 8px 0 0}
+:root[data-theme=xp] h1,:root[data-theme=xp] .owin h1{background:linear-gradient(#2a74e4,#1d60d6 12%,#1756c8 45%,#1048b4);color:#fff;text-shadow:0 1px 1px #00000088;border-bottom:1px solid #0a3a86}
+:root[data-theme=xp] .ctl i{border-color:#0a3a86;background:linear-gradient(#5b9be8,#245fc2)}
+:root[data-theme=xp] .ctl i:last-child,:root[data-theme=xp] .owin .x{border-color:#9c3a28;background:linear-gradient(#e8745c,#c23a24)}
+:root[data-theme=xp] .tabs,:root[data-theme=xp] .bar,:root[data-theme=xp] .panel h2{background:#ece9d8;border-color:#bcae8a}
+:root[data-theme=xp] .tabs [aria-pressed=true]{background:#fff;border-color:#bcae8a;box-shadow:inset 0 2px 0 #f0a000}
+:root[data-theme=xp] button,:root[data-theme=xp] .menu>summary,:root[data-theme=xp] .cmenu>summary,:root[data-theme=xp] .cvf a{border:1px solid #7b9cc4;border-radius:3px;background:linear-gradient(#ffffff,#ece9d8);box-shadow:inset 0 0 0 1px #fff;color:#1a2a3a}
+:root[data-theme=xp] button:hover:not(:disabled){border-color:#e0a000;background:linear-gradient(#fffbe8,#f3e6b0);box-shadow:0 0 5px #f0c040}
+:root[data-theme=xp] .pick[aria-pressed=true],:root[data-theme=xp] .seg button[aria-pressed=true]{background:linear-gradient(#3f8ae0,#1c5fd4);border-color:#0a3a86;color:#fff}
+:root[data-theme=xp] .st{background:radial-gradient(130% 130% at 50% -10%,#bff0a0,#67c23f 45%,#3a9a2c 70%,#2a7d20);border:1px solid #2c6b22;border-radius:0 14px 14px 0;color:#fff;font-style:italic}
+:root[data-theme=xp] .task{background:linear-gradient(#3f8ae0,#2a66cc 8%,#1f58c2 55%,#1a4fb4);border-top:1px solid #7fb0ff;color:#fff}
+
+:root[data-theme=classic]{--blue:#000080;--navy:#000080;--sub:#404040;--face:#c0c0c0;--line:#808080}
+:root[data-theme=classic] body{background:#008080;font-family:"Tahoma","Malgun Gothic",sans-serif}
+:root[data-theme=classic] .win{background:#c0c0c0;border:2px solid;border-color:#dfdfdf #404040 #404040 #dfdfdf;border-radius:0;box-shadow:1px 1px 0 #000}
+:root[data-theme=classic] h1,:root[data-theme=classic] .owin h1{background:linear-gradient(90deg,#000080,#1084d0);color:#fff;text-shadow:none;border:0;border-radius:0;padding:4px 6px}
+:root[data-theme=classic] .ctl i{width:22px;height:20px;border:2px solid;border-color:#fff #404040 #404040 #fff;border-radius:0;background:#c0c0c0;box-shadow:none}
+:root[data-theme=classic] .ctl i svg{stroke:#000}
+:root[data-theme=classic] .tabs,:root[data-theme=classic] .bar,:root[data-theme=classic] .panel,:root[data-theme=classic] .panel h2,:root[data-theme=classic] form,:root[data-theme=classic] .main{background:#c0c0c0;border-color:#808080}
+:root[data-theme=classic] button,:root[data-theme=classic] .menu>summary,:root[data-theme=classic] .cmenu>summary,:root[data-theme=classic] .cvf a,:root[data-theme=classic] .tabs button{border:2px solid;border-color:#fff #404040 #404040 #fff;border-radius:0;background:#c0c0c0;box-shadow:none;color:#000}
+:root[data-theme=classic] button:hover:not(:disabled){background:#cacaca;box-shadow:none}
+:root[data-theme=classic] button:active:not(:disabled){border-color:#404040 #fff #fff #404040;background:#b8b8b8}
+:root[data-theme=classic] .pick[aria-pressed=true],:root[data-theme=classic] .seg button[aria-pressed=true],:root[data-theme=classic] .tabs [aria-pressed=true]{border-color:#404040 #fff #fff #404040;background:#b0b0b0;color:#000;font-weight:700;box-shadow:inset 0 0 0 1px #000080}
+:root[data-theme=classic] input,:root[data-theme=classic] textarea,:root[data-theme=classic] select{border:2px solid;border-color:#404040 #fff #fff #404040;border-radius:0;box-shadow:none}
+:root[data-theme=classic] .st{background:#c0c0c0;border:2px solid;border-color:#fff #404040 #404040 #fff;border-radius:0;color:#000;text-shadow:none;font-style:normal;box-shadow:none}
+:root[data-theme=classic] .task{background:#c0c0c0;border-top:2px solid #fff;color:#000}
+:root[data-theme=classic] .task p,:root[data-theme=classic] .task time{background:none;border:0;color:#000}
+
+:root[data-theme=win11]{--blue:#0067c0;--navy:#003e92;--sub:#5b6b80;--line:#e3e6ea}
+:root[data-theme=win11] body{background:linear-gradient(#e9f0fa,#dbe7f5) fixed}
+:root[data-theme=win11] .win{background:#fbfcfe;border:1px solid #e3e6ea;border-radius:10px 10px 0 0;box-shadow:0 20px 50px #00000022}
+:root[data-theme=win11] h1,:root[data-theme=win11] .owin h1{background:#fbfcfe;color:#1b1b1b;text-shadow:none;border-bottom:1px solid #eceef2;box-shadow:none}
+:root[data-theme=win11] .ctl i{border:0;background:none;box-shadow:none}:root[data-theme=win11] .ctl i svg{stroke:#444}
+:root[data-theme=win11] .tabs,:root[data-theme=win11] .bar{background:#fbfcfe;border-bottom:1px solid #eceef2}
+:root[data-theme=win11] .tabs button{background:none;border:0;border-radius:6px;box-shadow:none;color:#3a4352}
+:root[data-theme=win11] .tabs [aria-pressed=true]{background:#eef4fc;border:0;box-shadow:inset 0 -2px 0 #0067c0;border-radius:6px 6px 0 0;color:#0067c0}
+:root[data-theme=win11] button,:root[data-theme=win11] .menu>summary,:root[data-theme=win11] .cmenu>summary,:root[data-theme=win11] .cvf a{border:1px solid #d6dbe2;border-radius:6px;background:#fff;box-shadow:0 1px 1px #0000000a;color:#1a2a3a}
+:root[data-theme=win11] button:hover:not(:disabled){border-color:#c3ccd8;background:#f1f5fb;box-shadow:none}
+:root[data-theme=win11] .pick[aria-pressed=true],:root[data-theme=win11] .seg button[aria-pressed=true]{background:#0067c0;border-color:#0067c0;color:#fff;box-shadow:none}
+:root[data-theme=win11] input,:root[data-theme=win11] textarea,:root[data-theme=win11] select{border:1px solid #cfd6df;border-radius:6px;box-shadow:none}
+:root[data-theme=win11] input:focus,:root[data-theme=win11] textarea:focus,:root[data-theme=win11] select:focus{border-color:#0067c0;box-shadow:0 0 0 2px #0067c033}
+:root[data-theme=win11] .st{background:#fff;border:1px solid #e0e4ea;border-radius:8px;color:#333;text-shadow:none;font-style:normal;box-shadow:0 1px 2px #0000000f}
+:root[data-theme=win11] .task{background:#f3f6fbf2;border-top:1px solid #e3e6ea;color:#333}
+:root[data-theme=win11] .task p{background:#00000008;border:1px solid #0000000f;color:#333}
+:root[data-theme=win11] .task time{background:none;border-left:1px solid #0000000f;color:#555}
 </style>
 <div class="task"><button class="st" id="st" title="새로 적기">시작</button><p>영화·책 기록</p><time id="clock"></time></div>
 <div class="ovl" id="syncP" hidden><div class="owin"><h1><span>기기 동기화</span><button type="button" class="x" id="syncX" aria-label="닫기">✕</button></h1><div id="syncBody"></div></div></div>
+<div class="ovl" id="setP" hidden><div class="owin"><h1><span>설정</span><button type="button" class="x" id="setX" aria-label="닫기">✕</button></h1><div id="setBody"></div></div></div>
 <div class="toast" id="toast" role="status" hidden><span id="tt"></span><button id="undo" hidden>되돌리기</button></div>
 
 <script>/* @supabase/supabase-js 2.45.4 — 파일에 포함(인터넷 CDN 불필요) */
@@ -7089,6 +7144,12 @@ const SAMPLE=[
 ].map((o,i)=>({...o,id:'s'+i,sample:true,created:i}));
 let S={tab:'wish',kind:'',year:Y,mon:new Date().getMonth(),day:'',open:false},F={kind:'movie',st:'wish',rate:0,id:null,cover:'',img:'',log:[]},rows=[],loaded=false,hit='',undo=null,tm;
 try{const t=localStorage.getItem('shelf-tab');if(TABS.some(x=>x[0]===t))S.tab=t}catch{}
+// 설정: 테마 / 글자 크기 / 책 달력 표시 방식 (이 기기에만 저장)
+let theme='aero',fontSz='m',bookCal='all';
+try{theme=localStorage.getItem('shelf-theme')||theme;fontSz=localStorage.getItem('shelf-fs')||fontSz;bookCal=localStorage.getItem('shelf-bookcal')||bookCal}catch{}
+const FSZ={s:.9,m:1,l:1.12,xl:1.28},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+const applyTheme=()=>document.documentElement.dataset.theme=theme,applyFs=()=>document.documentElement.style.zoom=FSZ[fontSz]||1;
+applyTheme();applyFs();
 
 const all=()=>loaded&&!rows.length?SAMPLE:rows;
 const stars=n=>'★'.repeat(n)+'☆'.repeat(5-n);
@@ -7102,13 +7163,16 @@ const btn=(k,v,t,on)=>`<button type="button" class="pick" data-${k}="${v}" aria-
 const lgs=e=>(Array.isArray(e.log)?e.log:[]).filter(x=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x.d)&&num(x.n));
 const eps=a=>{const n=[...new Set(a)].sort((x,y)=>x-y),o=[];n.forEach(v=>{const l=o[o.length-1];if(l&&l[1]===v-1)l[1]=v;else o.push([v,v])});return o.map(([a,b])=>a===b?a:a+'~'+b).join(', ')+'화'};
 const byDay=log=>{const g={};log.forEach(x=>(g[x.d]||=[]).push(num(x.n)));return Object.entries(g).sort(([a],[b])=>b.localeCompare(a))};
+// 그날 읽은·본 양을 단위에 맞게: 책은 쪽, 그 외(OTT)는 회차
+const dlab=(K,ns)=>K==='book'?'~'+Math.max(...ns)+'쪽':eps(ns);
+const dtxt=(K,ns)=>K==='book'?Math.max(...ns)+'쪽까지 읽었어요':'이날 '+eps(ns)+' 봤어요';
 function card(e,ns){
   const K=kd(e),u=UNIT[K],m=K!=='book',rate=Math.min(5,num(e.rate)),p=num(e.page),ps=num(e.pages);let x='';
   if(e.st==='wish'&&e.why)x=`<p class="memo">${esc(e.why)}</p>`;
   if(e.st==='now'&&ps)x=`<div class="pb"><i style="width:${Math.min(100,p/ps*100)}%"></i></div><p class="meta">${ps}${u} 중 ${p}${u}</p>`;
   else if(e.st==='now'&&K==='ott')x=`<p class="meta">${p?`${p}화까지 봤어요`:'아직 1화 전이에요'}</p>`;
   if(e.st==='done')x=(rate?`<p class="rt" role="img" aria-label="별점 ${rate}점">${stars(rate)}</p>`:'')+(e.memo?`<p class="memo">${esc(e.memo)}</p>`:'');
-  if(ns?.length)x=`<p class="memo">이날 ${eps(ns)} 봤어요</p>`+x;
+  if(ns?.length)x=`<p class="memo">${dtxt(K,ns)}</p>`+x;
   else if(e.st==='now'&&K==='ott'&&lgs(e).length){const [d,n]=byDay(lgs(e))[0];x+=`<p class="meta">마지막: ${esc(d.slice(5).replace('-','.'))} ${eps(n)}</p>`}
   const a=e.st==='wish'?`<button class="pri" data-a="now">${m?'보기':'읽기'} 시작</button><button data-a="done">${m?'봤어요':'읽었어요'}</button>`:e.st==='now'&&K==='ott'?`<button class="pri" data-a="ep">+1화 봤어요</button><button data-a="done">다 봤어요</button>`:e.st==='now'?`<button class="pri" data-a="done">다 ${m?'봤어요':'읽었어요'}</button>`:'';
   return `<article class="card${hit===e.id?' hit':''}" data-id="${esc(e.id)}"><div class="cw">${cover(e)}<div class="pz" contenteditable="true" inputmode="none" role="textbox" spellcheck="false" aria-label="${esc(e.title)} 표지 붙여넣는 곳" tabindex="-1"></div></div><div><h3>${esc(e.title)}</h3><p class="meta">${[KIND[K],e.by,e.kind==='book'&&e.pub,e.genre].filter(Boolean).map(esc).join(' · ')}</p>${x}<div class="acts">${a}${e.st==='done'?`<button data-a="date" title="날짜 바꾸기">${e.date?esc(String(e.date).replace(/-/g,'.')):'날짜 적기'}</button>`:''}<details class="cmenu"><summary aria-label="더보기">⋯</summary><div class="cpop"><button data-a="edit">수정</button>${e.sample?'':'<button data-a="del">삭제</button>'}</div></details></div></div></article>`;
@@ -7129,17 +7193,18 @@ function draw(){
     `<p class="empty"><b>${q?'찾는 기록이 없어요.':'아직 비어 있어요.'}</b>${q?'다른 말로 찾아보세요.':{wish:'보고 싶은 영화나 OTT 작품, 읽고 싶은 책을 새로 적기로 담아 두세요.',now:'위시리스트에서 보기 시작이나 읽기 시작을 누르면 여기로 옮겨 와요.',done:'다 본 뒤 별점과 한줄평을 남기면 여기에 쌓여요.'}[S.tab]}</p>`);
 }
 // 하루 칸: 1개면 꽉 차게, 2개면 반씩, 3개부터 네 칸으로 나누고 넘치면 +몇
-const tile=({e,ns,fin},more)=>`<div class="tl" style="background-image:linear-gradient(160deg,${hue(String(e.title||''))})">${esc(e.title)}${okId(e.cover)?`<img alt="" src="${esc(e.cover)}">`:''}${kd(e)==='ott'&&!more?`<u>${ns.length?eps(ns):''}${fin?(ns.length?' ':'')+'끝':''}</u>`:''}${more?`<em>+${more}</em>`:''}</div>`;
+const tile=({e,ns,fin},more)=>{const K=kd(e),lab=!more&&(K==='ott'||K==='book')?(ns.length?dlab(K,ns):'')+(fin?(ns.length?' ':'')+'끝':''):'';
+  return `<div class="tl" style="background-image:linear-gradient(160deg,${hue(String(e.title||''))})">${esc(e.title)}${okId(e.cover)?`<img alt="" src="${esc(e.cover)}">`:''}${lab?`<u>${lab}</u>`:''}${more?`<em>+${more}</em>`:''}</div>`};
 function calendar(A){
   const y=S.year,m=S.mon,pre=y+'-'+String(m+1).padStart(2,'0')+'-',T=day(),by={};
   // 다 본 날 + OTT는 회차를 본 날마다. 같은 날 같은 작품은 하나로 묶음
-  [...A].sort((a,b)=>num(a.created)-num(b.created)).forEach(e=>{const g={},at=d=>g[d]||={e,ns:[],fin:false};
-    if(kd(e)==='ott')lgs(e).forEach(x=>{if(x.d.startsWith(pre))at(x.d).ns.push(num(x.n))});
+  [...A].sort((a,b)=>num(a.created)-num(b.created)).forEach(e=>{const g={},K=kd(e),at=d=>g[d]||={e,ns:[],fin:false};
+    if(K==='ott'||(K==='book'&&bookCal==='all'))lgs(e).forEach(x=>{if(x.d.startsWith(pre))at(x.d).ns.push(num(x.n))});
     if(e.st==='done'&&String(e.date).startsWith(pre))at(e.date).fin=true;
     for(const d in g)(by[d]||=[]).push(g[d])});
   const last=new Date(y,m+1,0).getDate(),lead=new Date(y,m,1).getDay(),cls=i=>['su','','','','','','sa'][i%7];
   const cell=n=>{const k=pre+String(n).padStart(2,'0'),L=by[k]||[],c=L.length;
-    return `<button data-d="${k}" class="${[c&&'has',k===T&&'td',c&&k===S.day&&'on'].filter(Boolean).join(' ')}" ${k>T&&!c?'disabled':''} aria-label="${m+1}월 ${n}일${c?', '+esc(L.map(v=>v.e.title+(v.ns.length?' '+eps(v.ns):'')).join(', ')):k>T?'':', 새로 적기'}"><b class="${cls(lead+n-1)}">${n}</b>${c?`<div class="tls n${Math.min(3,c)}">${L.slice(0,4).map((e,i)=>tile(e,c>4&&i===3?c-3:0)).join('')}</div>`:''}</button>`};
+    return `<button data-d="${k}" class="${[c&&'has',k===T&&'td',c&&k===S.day&&'on'].filter(Boolean).join(' ')}" ${k>T&&!c?'disabled':''} aria-label="${m+1}월 ${n}일${c?', '+esc(L.map(v=>v.e.title+(v.ns.length?' '+dlab(kd(v.e),v.ns):'')).join(', ')):k>T?'':', 새로 적기'}"><b class="${cls(lead+n-1)}">${n}</b>${c?`<div class="tls n${Math.min(3,c)}">${L.slice(0,4).map((e,i)=>tile(e,c>4&&i===3?c-3:0)).join('')}</div>`:''}</button>`};
   const L=by[S.day]||[],now=new Date(),cur=y===now.getFullYear()&&m===now.getMonth();
   return `<h2>달력</h2><div class="ch"><button data-mo="-1" aria-label="이전 달">◀</button><strong>${y}년 ${m+1}월</strong><button data-mo="1" aria-label="다음 달" ${cur||y>now.getFullYear()?'disabled':''}>▶</button><button class="now" data-mo="0" ${cur?'disabled':''}>이번 달</button></div>
   <div class="cal">${[...'일월화수목금토'].map((d,i)=>`<span class="${cls(i)}">${d}</span>`).join('')}${'<i></i>'.repeat(lead)}${Array.from({length:last},(_,i)=>cell(i+1)).join('')}${'<i></i>'.repeat((7-(lead+last)%7)%7)}</div>`
@@ -7289,11 +7354,19 @@ $('sq').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('
 if(matchMedia('(pointer:coarse)').matches)$('cvh').textContent='이미지를 복사한 뒤 왼쪽 표지를 꾹 눌러 붙여넣기';
 // 회차 기록 추가: '3', '3화', '3-5' 모두 받음. 잘못 적으면 안내 문구를 돌려줌
 function addLog(){
-  const t=$('ln').value.trim(),m=t.match(/^(\d{1,4})\s*화?\s*(?:[-~]\s*(\d{1,4})\s*화?)?$/),d=$('ld').value||day();
+  const d=$('ld').value||day(),t=$('ln').value.trim(),tot=num($('pages').value);
+  if(d>day())return '아직 오지 않은 날짜예요. 날짜를 확인해 주세요.';
+  if(F.kind==='book'){
+    const n=t?num(t):num($('page').value);
+    if(!n)return '그날 읽은 쪽수를 숫자로 적어 주세요.';
+    if(tot&&n>tot)return `전체 ${tot}쪽보다 많아요.`;
+    F.log=F.log.filter(x=>x.d!==d);F.log.push({d,n}); // 책은 하루에 '그날 읽은 쪽'을 하나만
+    $('page').value=Math.max(num($('page').value),n);$('ln').value='';return '';
+  }
+  const m=t.match(/^(\d{1,4})\s*화?\s*(?:[-~]\s*(\d{1,4})\s*화?)?$/);
   let a,b;if(!t){a=b=num($('page').value)+1}else{if(!m)return '회차는 3 또는 3-5처럼 적어 주세요.';a=+m[1];b=+(m[2]||m[1])}
   if(!a||b<a||b-a>=100)return '회차 숫자를 확인해 주세요.';
-  if(d>day())return '아직 오지 않은 날짜예요. 날짜를 확인해 주세요.';
-  const tot=num($('pages').value);if(tot&&b>tot)return `전체 ${tot}화보다 많아요.`;
+  if(tot&&b>tot)return `전체 ${tot}화보다 많아요.`;
   for(let n=a;n<=b;n++)if(!F.log.some(x=>x.d===d&&x.n===n))F.log.push({d,n});
   $('page').value=Math.max(num($('page').value),b);$('ln').value='';return '';
 }
@@ -7301,8 +7374,11 @@ const showErr=t=>{$('err').textContent=t;$('err').hidden=!t};
 function drawForm(){
   drawCover();
   const w=F.kind==='ott',m=F.kind==='movie'||w;
-  $('logW').hidden=!w||F.st==='wish';
-  $('logL').innerHTML=byDay(F.log).map(([d,n])=>`<button type="button" data-ld="${esc(d)}" aria-label="${esc(d)} ${eps(n)} 지우기">${esc(d.slice(2).replace(/-/g,'.'))} ${eps(n)} ✕</button>`).join('');
+  const bk=F.kind==='book';
+  $('logW').hidden=(!w&&!bk)||F.st==='wish';
+  $('logwL').textContent=bk?'읽은 날과 쪽수 (날짜를 비우면 오늘)':'본 날과 회차 (날짜를 비우면 오늘)';
+  $('ln').placeholder=bk?'88 (그날 읽은 쪽)':'3 또는 3-5';
+  $('logL').innerHTML=byDay(F.log).map(([d,n])=>`<button type="button" data-ld="${esc(d)}" aria-label="${esc(d)} ${dlab(F.kind,n)} 지우기">${esc(d.slice(2).replace(/-/g,'.'))} ${dlab(F.kind,n)} ✕</button>`).join('');
   $('ft').textContent=F.id?'기록 수정':'새로 적기';
   $('fKind').innerHTML=Object.entries(KIND).map(([k,t])=>btn('k',k,t,F.kind===k)).join('');
   $('fSt').innerHTML=Object.entries(STN[F.kind]).map(([k,t])=>btn('s',k,t,F.st===k)).join('');
@@ -7342,14 +7418,14 @@ $('tip').ontoggle=()=>{try{localStorage.setItem('shelf-tip',$('tip').open?'1':'0
 $('ln').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('la').click()}};
 let busy=false;
 $('f').onsubmit=async ev=>{ev.preventDefault();if(busy||!col||!loaded)return;
-  if(F.kind==='ott'&&F.st!=='wish'&&$('ln').value.trim()){const x=addLog();if(x)return showErr(x)}
+  if((F.kind==='ott'||F.kind==='book')&&F.st!=='wish'&&$('ln').value.trim()){const x=addLog();if(x)return showErr(x)}
   const v=Object.fromEntries(FIELDS.map(k=>[k,$(k).value.trim()])),bad=t=>{$('err').textContent=t;$('err').hidden=false};
   if(!v.title){bad('제목을 적어 주세요.');return $('title').focus()}
   if(F.st==='now'&&num(v.pages)&&num(v.page)>num(v.pages))return bad('지금까지 본 양이 전체보다 많아요.');
   if(F.st==='done'&&v.date>day())return bad('아직 오지 않은 날짜예요. 날짜를 확인해 주세요.');
   if(F.st==='done'&&!v.date)v.date=day();if(F.st!=='done')v.date='';
   const old=F.id&&rows.find(r=>r.id===F.id),o={...(old?body(old):{created:Date.now()}),...v,kind:F.kind,st:F.st,rate:F.rate,page:num(v.page),pages:num(v.pages)};
-  if(F.kind==='ott')o.log=F.log;else delete o.log;
+  if(F.kind==='ott'||F.kind==='book')o.log=F.log;else delete o.log;
   busy=true;$('save').disabled=true;
   try{o.cover=F.cover;if(F.img){try{o.cover=F.cover=await putImg();F.img=''}catch(x){busy=false;drawForm();return toast(x?.code==='quota_or_state'?'표지를 저장할 공간이 가득 찼어요.':'표지를 올리지 못했어요. 다시 저장하거나 표지를 빼고 저장해 주세요.')}}
     await (F.id?col.doc(F.id):col.doc()).set(o);S.open=false;const to=S.tab==='sum'&&o.st==='done'?'sum':o.st;S.tab=to;if(o.st==='done')moveTo(o.date);if(S.kind&&S.kind!==o.kind)S.kind='';fill();$('q').value='';go(to);toast(`‘${o.title}’ 저장했어요.`)}catch(x){fail(x)}
@@ -7416,6 +7492,18 @@ function subscribe(){const c=client();if(!c)return;try{c.channel('shelf').on('po
 function syncStatus(){$('sync').textContent=uid?'동기화 중':'동기화'}
 $('syncX').onclick=()=>$('syncP').hidden=true;
 $('syncP').onclick=e=>{if(e.target===$('syncP'))$('syncP').hidden=true};
+// ===== 설정 창 =====
+const SETT=[['xp','윈도우 XP'],['classic','윈도우 클래식'],['aero','에어로 (2007)'],['win11','윈도우 11']],SFS=[['s','작게'],['m','보통'],['l','크게'],['xl','더 크게']],SBC=[['fin','완독한 날만'],['all','읽은 날 모두']];
+function drawSet(){const seg=(id,o,c)=>`<div class="seg" id="${id}">`+o.map(([v,t])=>`<button type="button" data-v="${v}" aria-pressed="${c===v}">${t}</button>`).join('')+'</div>';
+  $('setBody').innerHTML=`<label>테마</label>${seg('setTheme',SETT,theme)}<label>글자 크기</label>${seg('setFs',SFS,fontSz)}<label>책 달력에 표시</label>${seg('setBc',SBC,bookCal)}<p>‘완독한 날만’은 다 읽은 날짜만, ‘읽은 날 모두’는 그날 읽은 쪽수를 적은 날마다 달력에 책을 보여줘요.</p>`}
+$('settings').onclick=()=>{$('setP').hidden=false;drawSet()};
+$('setX').onclick=()=>$('setP').hidden=true;
+$('setP').onclick=e=>{if(e.target===$('setP'))$('setP').hidden=true};
+$('setBody').onclick=e=>{const b=e.target.closest('button[data-v]');if(!b)return;const s=b.parentElement.id,v=b.dataset.v;
+  if(s==='setTheme'){theme=v;lsSet('shelf-theme',v);applyTheme()}
+  else if(s==='setFs'){fontSz=v;lsSet('shelf-fs',v);applyFs()}
+  else if(s==='setBc'){bookCal=v;lsSet('shelf-bookcal',v);draw()}
+  drawSet()};
 $('sync').onclick=()=>{if(!cfg())return toast('동기화가 아직 설정되지 않았어요. Claude에게 Supabase 연결을 마저 부탁해 주세요.');$('syncP').hidden=false;drawSync()};
 function drawSync(){
   $('syncBody').innerHTML=uid
